@@ -118,6 +118,7 @@ header .wrap{position:relative}.me{position:absolute;top:0;right:0;display:flex;
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}.stats>div{background:var(--bg);border-radius:12px;padding:10px}.stats b{display:block;font-size:20px}.stats span{font-size:13px;color:var(--mute)}
 @media(max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}}
 .earn{width:100%}.earn td:last-child{text-align:right;font-weight:700;color:var(--red);white-space:nowrap}.hist{list-style:none;padding:0;margin:0}.hist li{padding:6px 0;border-bottom:1px solid var(--line)}.hist b{color:var(--red);margin-right:6px}
+.code{font:700 22px/1.3 ui-monospace,Consolas,monospace;letter-spacing:.06em;background:var(--bg);border-radius:12px;padding:10px 14px;display:inline-block;word-break:break-all}
 .linkb{background:none;border:0;color:var(--ind);text-decoration:underline;min-height:40px;padding:0 4px}
 .profs{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.prof{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 14px}.prof.cur{border-color:var(--red)}
 .pick{display:flex;gap:12px;align-items:center;background:none;border:0;width:100%;text-align:left;padding:0}.pick b{display:block;font-size:20px}.pick small{color:var(--mute)}.pact{display:flex;gap:12px;flex-wrap:wrap}
@@ -240,7 +241,7 @@ if(!PRO.list||!PRO.list.length){PRO={cur:'p1',list:[{id:'p1',name:''}]};try{cons
 if(!PRO.list.some(p=>p.id===PRO.cur))PRO.cur=PRO.list[0].id;
 function loadS(id){S=DEF();try{Object.assign(S,JSON.parse(localStorage.getItem('genki1-desk:'+id)||'{}'))}catch(e){}}
 loadS(PRO.cur);
-const save=()=>{try{localStorage.setItem('genki1-desk:'+PRO.cur,JSON.stringify(S))}catch(e){}};
+const save=()=>{S._u=Date.now();try{localStorage.setItem('genki1-desk:'+PRO.cur,JSON.stringify(S))}catch(e){}schedSync()};
 let sample=null;
 const view=document.getElementById('view');
 
@@ -675,6 +676,7 @@ function settings(){
     <form id="kf" class="row"><input class="search" type="password" id="kk" placeholder="${k?'Key saved, ending …'+esc(k.slice(-4)):'sk-ant-…'}" autocomplete="off" aria-label="Anthropic API key"><button class="btn">Save key</button></form>
     ${k?`<div class="acts" style="margin-top:10px"><button class="btn alt" id="kt">Test the key</button><button class="btn alt" id="kr">Remove key</button></div>`:''}
     <p class="small" id="kmsg" aria-live="polite"></p>`}</div>
+   ${syncCard()}
    <div class="card wide" style="margin-top:18px"><h3 style="margin-top:0">Your progress</h3>
     <p>Scores, finished lessons and your mistakes pile are saved in this browser only. To move them to another device or to your own site, export here and import there.</p>
     <div class="acts"><button class="btn alt" id="ex">Export progress</button><button class="btn alt" id="imb">Import progress</button></div>
@@ -690,6 +692,7 @@ function settings(){
   view.querySelector('#ex').onclick=()=>{pbox.hidden=false;view.querySelector('#pimp').hidden=true;ptxt.value=JSON.stringify(S);ptxt.readOnly=true;ptxt.select();
     view.querySelector('#phelp').textContent='Copy all of this text (it is already selected), then paste it into Import progress on the other device or site.';
     try{navigator.clipboard.writeText(ptxt.value).then(()=>pm.textContent='Copied to your clipboard.',()=>{})}catch(e){}};
+  wireSync();
   view.querySelector('#imb').onclick=()=>{pbox.hidden=false;view.querySelector('#pimp').hidden=false;ptxt.readOnly=false;ptxt.value='';ptxt.focus();pm.textContent='';
     view.querySelector('#phelp').textContent='Paste the text you exported, then press Import this. It replaces the progress in this browser.'};
   view.querySelector('#pgo').onclick=()=>{try{const o=JSON.parse(ptxt.value.trim());if(typeof o!=='object'||!o||!('best' in o))throw 0;Object.assign(S,o,{tab:'settings'});save();chrome();pbox.hidden=true;pm.textContent='Progress imported.'}catch(err){pm.textContent='That isn’t a progress export from this site.'}};
@@ -780,6 +783,86 @@ function petView(){
     const h=document.createElement('span');h.className='heart';h.textContent=m==='egg'?'✨':'❤';b.appendChild(h);setTimeout(()=>h.remove(),900)};
 }
 
+
+// ---------- sync profiles between devices (Firebase Firestore, REST) ----------
+const SYNC_CFG={projectId:'genki-eec02',apiKey:'AIzaSyC_JAJrXYi4oIP4jWbktaMG70zPPuZtKZE'};// filled in from the Firebase project's web config
+const syncReady=()=>!!(SYNC_CFG.projectId&&SYNC_CFG.apiKey);
+let SY=null;try{SY=JSON.parse(localStorage.getItem('genki1-sync')||'null')}catch(e){}
+const saveSY=()=>{try{SY?localStorage.setItem('genki1-sync',JSON.stringify(SY)):localStorage.removeItem('genki1-sync')}catch(e){}};
+const rid=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return [...a].map(x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('')};
+const fsUrl=c=>`https://firestore.googleapis.com/v1/projects/${SYNC_CFG.projectId}/databases/(default)/documents/families/${c}?key=${SYNC_CFG.apiKey}`;
+async function remoteGet(code){const r=await fetch(fsUrl(code),{cache:'no-store'});if(r.status===404)return{doc:null,ut:null};
+  if(!r.ok)throw Object.assign(new Error('Sync server said '+r.status),{status:r.status});const j=await r.json();return{doc:JSON.parse(j.fields.data.stringValue),ut:j.updateTime}}
+async function remotePut(code,doc,ut){const u=fsUrl(code)+'&updateMask.fieldPaths=data&'+(ut?'currentDocument.updateTime='+encodeURIComponent(ut):'currentDocument.exists=false');
+  const r=await fetch(u,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(doc)}}})});
+  if(!r.ok)throw Object.assign(new Error('Sync server said '+r.status),{status:r.status})}
+const readState=id=>{try{return JSON.parse(localStorage.getItem('genki1-desk:'+id)||'{}')}catch(e){return{}}};
+const hasProgress=s=>!!(s.pet&&s.pet.xp>0||Object.keys(s.done||{}).length||Object.keys(s.best||{}).length||Object.keys(s.miss||{}).length);
+function touch(id){if(id===PRO.cur){save();return}const s=readState(id);s._u=Date.now();try{localStorage.setItem('genki1-desk:'+id,JSON.stringify(s))}catch(e){}schedSync()}
+function localDoc(){const profiles={};PRO.list.forEach((p,i)=>{const s=p.id===PRO.cur?S:readState(p.id);profiles[p.id]={name:p.name,o:i,u:s._u||0,s}});return{v:1,profiles,removed:PRO.removed||{}}}
+function mergeDocs(a,b){const removed={...(b&&b.removed||{})};for(const k in a.removed)removed[k]=Math.max(removed[k]||0,a.removed[k]);
+  const profiles={};for(const d of [b,a])if(d)for(const id in d.profiles){const p=d.profiles[id];if(removed[id]>=p.u)continue;if(!profiles[id]||p.u>profiles[id].u)profiles[id]=p}
+  return{v:1,profiles,removed}}
+function applyDoc(doc){
+  const keepTab=S.tab,keepLesson=S.lesson;let curChanged=false;
+  for(const id in doc.removed)if(PRO.list.some(p=>p.id===id)&&!doc.profiles[id])localStorage.removeItem('genki1-desk:'+id);
+  for(const id in doc.profiles){const p=doc.profiles[id],mine=id===PRO.cur?S:readState(id);
+    if((p.u||0)>(mine._u||0)){try{localStorage.setItem('genki1-desk:'+id,JSON.stringify(p.s))}catch(e){}if(id===PRO.cur)curChanged=true}}
+  PRO.list=Object.entries(doc.profiles).sort((x,y)=>(x[1].o??99)-(y[1].o??99)).map(([id,p])=>({id,name:p.name}));PRO.removed=doc.removed;
+  if(!PRO.list.length){PRO.list=[{id:'p'+rid(8),name:''}]}
+  if(!PRO.list.some(p=>p.id===PRO.cur)){PRO.cur=PRO.list[0].id;curChanged=true}
+  saveP();
+  if(curChanged){loadS(PRO.cur);S.tab=keepTab;S.lesson=keepLesson;try{localStorage.setItem('genki1-desk:'+PRO.cur,JSON.stringify(S))}catch(e){}}
+  return curChanged}
+let syncing=null,syncT=0,syncAgain=false;
+function schedSync(){try{if(!SY||!syncReady())return}catch(e){return}clearTimeout(syncT);syncT=setTimeout(syncNow,2500)}
+async function syncNow(){if(!SY||!syncReady())return;if(syncing){syncAgain=true;return syncing}
+  syncing=(async()=>{try{for(let t=0;t<4;t++){const {doc,ut}=await remoteGet(SY.code);const merged=mergeDocs(localDoc(),doc);
+        const changed=applyDoc(merged);const out=JSON.stringify(merged);
+        if(!doc||out!==JSON.stringify(mergeDocs(doc,null))){try{await remotePut(SY.code,merged,ut)}catch(e){if(e.status===400||e.status===409||e.status===412)continue;throw e}}
+        SY.last=Date.now();SY.err='';saveSY();afterSync(changed);return}
+      throw new Error('Too many devices saving at once; will retry.')}
+    catch(e){SY.err=e.message||String(e);saveSY();setStatus()}
+    finally{syncing=null;if(syncAgain){syncAgain=false;schedSync()}}})();
+  return syncing}
+function afterSync(changed){chrome();petMini();setStatus();
+  if(S.tab==='who'&&document.querySelector('.profs'))profilesView();else if(changed&&!Q&&['learn','study','words','mistakes','pet'].includes(S.tab))go()}
+function setStatus(){const el=document.getElementById('sstat');if(!el||!SY)return;el.textContent=SY.err?'Not synced: '+SY.err:SY.last?'Synced '+new Date(SY.last).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'Syncing…'}
+async function joinFamily(code,create){
+  if(!create){const {doc}=await remoteGet(code);if(!doc)throw new Error('No family found with that code. Check it and try again.');
+    // keep local people who have progress; give them fresh ids unless the family already has them
+    PRO.list=PRO.list.filter(p=>{const s=p.id===PRO.cur?S:readState(p.id);return p.name||hasProgress(s)});
+    for(const p of PRO.list){const rp=doc.profiles[p.id];if(rp&&rp.name===p.name)continue;const nid='p'+rid(8);
+      const s=p.id===PRO.cur?S:readState(p.id);s._u=Date.now();localStorage.setItem('genki1-desk:'+nid,JSON.stringify(s));localStorage.removeItem('genki1-desk:'+p.id);if(PRO.cur===p.id)PRO.cur=nid;p.id=nid}}
+  else for(const p of PRO.list)if(p.id==='p1'){const nid='p'+rid(8),s=p.id===PRO.cur?S:readState(p.id);s._u=s._u||Date.now();localStorage.setItem('genki1-desk:'+nid,JSON.stringify(s));localStorage.removeItem('genki1-desk:p1');if(PRO.cur==='p1')PRO.cur=nid;p.id=nid}
+  if(!PRO.list.some(p=>p.id===PRO.cur))PRO.cur=PRO.list[0]?PRO.list[0].id:'';
+  saveP();if(PRO.cur)loadS(PRO.cur);SY={code,last:0,err:''};saveSY();await syncNow();if(SY.err)throw new Error(SY.err)}
+function syncCard(){
+  const link=SY?location.href.split('#')[0]+'#sync='+SY.code:'';
+  return `<div class="card wide" style="margin-top:18px"><h3 style="margin-top:0">Sync between phones</h3>
+   ${!syncReady()?`<p>Sync isn't switched on for this copy of the site yet.</p>`:SY?`
+    <p>This device is syncing with your family. Everyone's profiles, progress and pets stay the same on every phone that uses this code.</p>
+    <p class="code" lang="en">${esc(SY.code.replace(/(.{4})/g,'$1 ').trim())}</p>
+    <div class="acts"><button class="btn" id="sgo">Sync now</button><button class="btn alt" id="scp">Copy invite link</button><button class="btn alt" id="sleave">Stop syncing on this device</button></div>
+    <p class="small" id="sstat" aria-live="polite"></p>
+    <p class="small">To add another phone, open the invite link on it (or type the code in Settings there). Keep the code within the family: anyone who has it can see and change your progress.</p>`:`
+    <p>Keep everyone's profiles, progress and pets the same on all your phones. Do this once on one phone, then open the invite link on the others.</p>
+    <div class="acts"><button class="btn" id="snew">Start syncing</button></div>
+    <form id="sj" class="row" style="margin-top:12px"><input class="search" id="sjc" placeholder="Or enter a family code" autocomplete="off" aria-label="Family code" value="${esc(PENDING_JOIN||'')}"><button class="btn alt">Join</button></form>
+    <p class="small" id="sstat" aria-live="polite"></p>`}</div>`}
+let PENDING_JOIN=(location.hash.match(/sync=([a-z0-9]{20,})/)||[])[1]||'';
+function wireSync(){
+  setStatus();const st=()=>view.querySelector('#sstat'),q=s=>view.querySelector(s);
+  const busy=async(fn,msg)=>{st().textContent=msg;try{await fn();PENDING_JOIN='';history.replaceState(null,'',location.pathname+location.search);settings()}catch(e){st().textContent=e.message||String(e)}};
+  if(q('#snew'))q('#snew').onclick=()=>busy(()=>joinFamily(rid(24),true),'Setting up…');
+  if(q('#sj'))q('#sj').onsubmit=e=>{e.preventDefault();const c=q('#sjc').value.toLowerCase().replace(/[^a-z0-9]/g,'');if(c.length<20){st().textContent='That code looks too short.';return}busy(()=>joinFamily(c,false),'Joining…')};
+  if(q('#sgo'))q('#sgo').onclick=()=>{st().textContent='Syncing…';syncNow()};
+  if(q('#scp'))q('#scp').onclick=()=>{const link=location.href.split('#')[0]+'#sync='+SY.code;try{navigator.clipboard.writeText(link).then(()=>st().textContent='Invite link copied. Send it to the other phone.',()=>st().textContent=link)}catch(e){st().textContent=link}};
+  if(q('#sleave'))q('#sleave').onclick=e=>{if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent='Tap again to stop syncing here';return}SY=null;saveSY();settings()};
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow()});
+setInterval(()=>{if(document.visibilityState==='visible')syncNow()},60000);
+
 // ---------- profiles: one per person on this device ----------
 function profilesView(){
   const cards=PRO.list.map(p=>{let s={};try{s=JSON.parse(localStorage.getItem('genki1-desk:'+p.id)||'{}')}catch(e){}
@@ -790,16 +873,16 @@ function profilesView(){
    <div class="profs">${cards}</div>
    <form id="np" class="row" style="margin-top:18px"><input class="search" id="npn" maxlength="20" placeholder="Add a person, e.g. your name" aria-label="New person's name"><button class="btn">Add</button></form>
    <p class="small" id="pmsg2" aria-live="polite"></p>
-   <p class="small">Profiles live in this browser. To use the same profile on another device, open ⚙ Settings there and use Export / Import progress.</p>`;
+   <p class="small">${SY?'These profiles sync across every phone that uses your family code.':'Profiles live in this browser. To share them with other phones, turn on sync in ⚙ Settings.'}</p>`;
   view.querySelectorAll('.pick').forEach(b=>b.onclick=()=>switchTo(b.dataset.id));
   view.querySelectorAll('[data-ren]').forEach(b=>b.onclick=()=>{const p=PRO.list.find(x=>x.id===b.dataset.ren);const row=b.closest('.prof');
     row.querySelector('.pact').innerHTML=`<form class="row rf"><input class="search" maxlength="20" value="${esc(p.name)}" aria-label="Name"><button class="btn">Save</button></form>`;
-    const f=row.querySelector('.rf');f.querySelector('input').focus();f.onsubmit=e=>{e.preventDefault();const v=f.querySelector('input').value.trim();if(v){p.name=v;saveP();chrome();profilesView()}}});
+    const f=row.querySelector('.rf');f.querySelector('input').focus();f.onsubmit=e=>{e.preventDefault();const v=f.querySelector('input').value.trim();if(v){p.name=v;saveP();touch(p.id);chrome();profilesView()}}});
   view.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const p=PRO.list.find(x=>x.id===b.dataset.del);
     if(!b.dataset.sure){b.dataset.sure=1;b.textContent=`Tap again to delete ${p.name||'this profile'} and all their progress`;return}
-    PRO.list=PRO.list.filter(x=>x.id!==p.id);localStorage.removeItem('genki1-desk:'+p.id);if(PRO.cur===p.id){PRO.cur=PRO.list[0].id;loadS(PRO.cur)}saveP();chrome();petMini();profilesView()});
+    PRO.list=PRO.list.filter(x=>x.id!==p.id);localStorage.removeItem('genki1-desk:'+p.id);PRO.removed=PRO.removed||{};PRO.removed[p.id]=Date.now();schedSync();if(PRO.cur===p.id){PRO.cur=PRO.list[0].id;loadS(PRO.cur)}saveP();chrome();petMini();profilesView()});
   view.querySelector('#np').onsubmit=e=>{e.preventDefault();const v=view.querySelector('#npn').value.trim();if(!v)return;
-    if(PRO.list.length===1&&!PRO.list[0].name){PRO.list[0].name=v;saveP();chrome();profilesView();view.querySelector('#pmsg2').textContent=`Named this profile ${v}. Add another person the same way.`;return}
+    if(PRO.list.length===1&&!PRO.list[0].name){PRO.list[0].name=v;saveP();touch(PRO.list[0].id);chrome();profilesView();view.querySelector('#pmsg2').textContent=`Named this profile ${v}. Add another person the same way.`;return}
     const id='p'+Date.now().toString(36);PRO.list.push({id,name:v});saveP();switchTo(id,true)};
 }
 function switchTo(id,fresh){stopAll();PRO.cur=id;saveP();loadS(id);if(fresh)S.tab='pet';else if(S.tab==='who')S.tab='learn';save();petMini();go()}
@@ -891,7 +974,7 @@ function learnDone(n){
   view.querySelector('#again2').onclick=()=>{S.step[n]=0;save();learn()};
 }
 
-useKey();if(PRO.list.length>1){S.tab='who';chrome();profilesView()}else go();petMini();
+useKey();if(PENDING_JOIN&&!SY&&syncReady()){S.tab='settings';go()}else if(PRO.list.length>1){S.tab='who';chrome();profilesView()}else go();petMini();if(SY)syncNow();
 (async()=>{try{const c=window.claude;if(c&&c.use){const s=await c.use('sample');if(s){sample=s;sampleSrc='claude';if(!Q&&S.tab!=='who')go()}}}catch(e){}})();
 }
 </script>

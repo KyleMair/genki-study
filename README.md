@@ -25,6 +25,10 @@ Translation grading, writing feedback, the workbook checker and "Ask your teache
 
 Progress is stored per browser and per site. Use **⚙ Settings → Export progress / Import progress** to move it.
 
+## Syncing between phones
+
+Profiles sync through a free Firebase Firestore project (see `FIREBASE-SETUP.md`). In **⚙ Settings → Sync between phones**, tap **Start syncing** on one phone and open the invite link on the others. Anyone with the family code can read and change that family's progress, so keep it private.
+
 ## Copyright note
 
 The textbook, its dialogues and its official audio belong to The Japan Times. This site contains no textbook text or audio: the dialogues and explanations are original, and the grammar order follows the book. On a free GitHub account, Pages only works for public repositories, so anyone with the link can open the site.
