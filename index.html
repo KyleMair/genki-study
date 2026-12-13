@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genki I study desk</title>
+<meta name="claude:search" content="A study companion for the Genki I elementary Japanese course, lesson by lesson, with guided step-by-step lessons an original voiced dialogue for every lesson with play-all and shadowing, and audio for every vocabulary word. Drill vocabulary, kana, numbers, kanji readings, verb and adjective conjugations and grammar fill-ins with instant grading, and have Claude grade free translations and workbook answers. Big red header band with lesson chips, one quiz card at a time, a mistakes pile for review.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fffaf7,#17110f);--card:light-dark(#ffffff,#221a17);--ink:light-dark(#1d1716,#f6ece8);--mute:light-dark(#6d605c,#b9a9a3);
+--red:light-dark(#d93a25,#e0533d);--band:light-dark(#d93a25,#7d2014);--bandink:#fff8f4;--pink:light-dark(#ffe3dc,#3a221d);
+--ind:light-dark(#2846a8,#8ea6ff);--ok:light-dark(#1c7a46,#5fd393);--okbg:light-dark(#e3f5ea,#16301f);--bad:light-dark(#b3261e,#ff8a80);--badbg:light-dark(#fde6e3,#3a1714);--mid:light-dark(#9a6400,#ffc15a);--midbg:light-dark(#fff1d6,#33260c);--line:light-dark(#ecdcd6,#3b2e2a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ind);outline-offset:2px}
+header{background:var(--band);color:var(--bandink);padding:22px 16px 0}
+.wrap{max-width:1040px;margin:0 auto}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 4px;font-weight:900;letter-spacing:-.01em}
+.sub{margin:0 0 18px;opacity:.9;font-size:15px}
+.rail{display:flex;gap:6px;overflow-x:auto;padding-bottom:14px;scrollbar-width:thin}
+.chip{flex:none;min-width:52px;height:52px;border-radius:14px;border:2px solid rgba(255,255,255,.45);background:transparent;color:var(--bandink);font-weight:700;font-size:17px;padding:0 12px}
+.chip small{display:block;font-size:11px;font-weight:500;opacity:.85;line-height:1}
+.chip[aria-pressed=true]{background:var(--bandink);color:var(--band);border-color:var(--bandink)}
+.tabs{display:flex;gap:4px;overflow-x:auto}
+.tab{flex:none;border:0;background:transparent;color:var(--bandink);padding:12px 16px;border-radius:12px 12px 0 0;font-weight:700;min-height:44px;opacity:.85}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+main{padding:24px 16px 60px}
+h2{font-size:clamp(26px,4vw,36px);line-height:1.1;margin:0 0 6px;font-weight:900}
+h3{font-size:19px;margin:0 0 6px}
+.meta{color:var(--mute);margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px;margin-bottom:28px}
+.go{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;min-height:96px}
+.go:hover{border-color:var(--red)}
+.go b{font-size:18px}.go span{color:var(--mute);font-size:14px}
+.go .best{margin-top:auto;font-size:13px;color:var(--ind);font-weight:700}
+.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.note{background:var(--pink);border-radius:16px;padding:16px 18px}
+.note ul{margin:0;padding-left:18px}.note li{margin:4px 0}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,36px);max-width:760px;margin:0 auto}
+.qtop{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--mute);font-size:14px;margin-bottom:8px}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin-bottom:26px}.bar i{display:block;height:100%;background:var(--red)}
+.prompt{font-size:clamp(28px,6vw,52px);line-height:1.25;font-weight:700;margin:0 0 6px;word-break:keep-all;overflow-wrap:anywhere}
+.prompt.sm{font-size:clamp(20px,3.6vw,28px)}
+.hint{color:var(--mute);margin:0 0 20px}
+.blank{display:inline-block;min-width:2.4em;border-bottom:3px solid var(--red);margin:0 .15em;text-align:center;color:var(--red)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.ans{flex:1 1 240px;font-size:22px;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--bg);min-height:56px}
+.btn{border:0;border-radius:14px;background:var(--red);color:#fff;font-weight:700;padding:0 22px;min-height:52px;font-size:17px}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.ind{background:var(--ind);color:light-dark(#fff,#0f1530)}
+.btn:disabled{opacity:.5;cursor:default}
+.choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:8px}
+.choice{border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:14px;font-size:18px;min-height:56px;text-align:left}
+.choice.k{font-size:34px;text-align:center}
+.fb{margin-top:18px;border-radius:14px;padding:14px 16px;display:none}
+.fb.show{display:block}.fb.ok{background:var(--okbg);color:var(--ok)}.fb.bad{background:var(--badbg);color:var(--bad)}.fb.mid{background:var(--midbg);color:var(--mid)}
+.fb p{margin:4px 0;color:var(--ink)}.fb strong{font-size:18px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.tools{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:14px 0 0;color:var(--mute);font-size:14px}
+.tools label{display:flex;gap:6px;align-items:center;min-height:44px}
+.big{font-size:clamp(56px,12vw,96px);font-weight:900;line-height:1;color:var(--red);margin:0}
+table{width:100%;border-collapse:collapse}td,th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:500}
+.v{color:var(--ok)}.x{color:var(--bad)}.m{color:var(--mid)}
+.search{width:100%;max-width:420px;font-size:16px;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:14px}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:20px;background:var(--pink);color:var(--mute);margin-left:6px;vertical-align:2px}
+textarea{width:100%;font-size:17px;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--bg);min-height:84px;resize:vertical}
+.lab{display:block;font-weight:700;margin:14px 0 6px}
+.hist{margin-top:24px;display:grid;gap:10px}
+.hist div{border-left:4px solid var(--line);padding:6px 12px}
+.small{font-size:13px;color:var(--mute)}
+.hide-en .en{color:transparent;background:var(--line);border-radius:6px;cursor:pointer}
+.scroll{overflow-x:auto}
+.lesson{max-width:860px;margin:0 auto}.card.wide{max-width:none}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.dot{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:14px}
+.dot.seen{background:var(--pink);border-color:var(--pink)}.dot[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}
+.goal{background:var(--pink);border-radius:12px;padding:10px 14px}
+.body{font-size:17px}.body p{margin:0 0 12px}.body ul{padding-left:20px;margin:0 0 12px}.body li{margin:6px 0}.body b{color:var(--red)}
+.exs{display:grid;gap:8px;margin:18px 0}.ex{display:flex;gap:12px;align-items:center;justify-content:space-between;border-left:4px solid var(--red);background:var(--bg);border-radius:0 12px 12px 0;padding:10px 14px}
+.jpx{font-size:22px;margin:0;font-weight:500}.enx{margin:2px 0 0;color:var(--mute);font-size:15px}
+.say{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--red);font-size:16px}
+.tipbox{border:2px dashed var(--mid);border-radius:14px;padding:12px 16px;margin:18px 0}.tipbox p{margin:4px 0 0}.tipbox b{color:var(--mid)}
+.yt{margin-top:26px;font-size:22px}.qs{display:grid;gap:14px}.q{background:var(--bg);border-radius:14px;padding:14px}.qp{margin:0 0 8px;font-size:18px}
+.q .fb{margin-top:10px}.q textarea{flex:1 1 100%}
+.askbox{margin-top:24px;border-top:2px solid var(--line);padding-top:14px}.askbox summary{cursor:pointer;font-weight:700;color:var(--ind);min-height:44px;display:flex;align-items:center}
+.ans-t{background:var(--bg);border-radius:12px;padding:12px 14px;margin-top:10px}.ans-t p{margin:4px 0}
+.nav{justify-content:space-between;margin-top:18px}
+.audio{background:var(--pink);border-radius:16px;padding:16px 18px;margin:20px 0}.au-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.au-h h3{margin:0}
+.trks{display:grid;gap:8px;margin:12px 0}.trk{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border-radius:12px;padding:8px 12px}
+.trk-l{display:flex;flex-direction:column;min-width:170px;flex:1 1 170px}.trk audio{flex:2 1 240px;height:40px;max-width:100%}.miss{font-style:italic}
+.au-a{align-items:center;margin-top:4px}.au-a .btn{min-height:44px;display:inline-flex;align-items:center;cursor:pointer}.spd{display:flex;gap:6px;align-items:center}
+.spd select{font-size:16px;padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--card)}.audio details summary{cursor:pointer;min-height:40px;display:flex;align-items:center}.todo li{margin:8px 0}
+.dlg{list-style:none;padding:0;margin:8px 0 18px;display:grid;gap:8px}.dlg li{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px;transition:border-color .2s}
+.dlg li.on{border-color:var(--red);background:var(--pink)}.dlg li.yours{border-color:var(--ind);border-style:dashed}.who{margin:0;font-size:13px;font-weight:700;color:var(--mute)}
+.dlg .kn{display:none}.dlg.no-kj .kj{display:none}.dlg.no-kj .kn{display:block}.dlg.no-en .enx{display:none}
+.cast{display:flex;flex-wrap:wrap;gap:6px 18px}.chk{display:flex;gap:6px;align-items:center;min-height:44px}.chk input{width:20px;height:20px}.lis-bar{align-items:center}
+.say.sm{width:34px;height:34px;font-size:12px;margin-right:10px;vertical-align:middle}
+details.own{margin-top:20px}details.own>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;color:var(--ind)}
+@media(max-width:600px){table{font-size:14px}.jpx{font-size:19px}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Genki I study desk</h1>
+  <p class="sub">Pick a lesson, learn it step by step, then drill it and get graded. Type Japanese in romaji and it turns into kana as you go.</p>
+  <nav class="rail" id="rail" aria-label="Lessons"></nav>
+  <div class="tabs" role="tablist" id="tabs"></div>
+</div></header>
+<main><div class="wrap" id="view"><p>Loading lessons…</p></div></main>
+<script src="data.js"></script>
+<script src="guide1.js"></script>
+<script src="guide2.js"></script>
+<script src="dialogues.js"></script>
+<script src="audio/index.js"></script>
+<script>
+{
+// ---------- kana tools ----------
+const kata=s=>s.replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));
+const hira=s=>s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+const T={};
+const rows={'':'あいうえお',k:'かきくけこ',s:'さしすせそ',t:'たちつてと',n:'なにぬねの',h:'はひふへほ',m:'まみむめも',r:'らりるれろ',g:'がぎぐげご',z:'ざじずぜぞ',d:'だぢづでど',b:'ばびぶべぼ',p:'ぱぴぷぺぽ'};
+for(const c in rows)[...'aiueo'].forEach((v,i)=>T[c+v]=rows[c][i]);
+Object.assign(T,{ya:'や',yu:'ゆ',yo:'よ',wa:'わ',wo:'を',shi:'し',chi:'ち',tsu:'つ',fu:'ふ',ji:'じ',si:'し',ti:'ち',tu:'つ',hu:'ふ',zi:'じ',di:'ぢ',du:'づ',
+ fa:'ふぁ',fi:'ふぃ',fe:'ふぇ',fo:'ふぉ',she:'しぇ',je:'じぇ',che:'ちぇ',wi:'うぃ',we:'うぇ',ti:'ち',thi:'てぃ',dhi:'でぃ',
+ xa:'ぁ',xi:'ぃ',xu:'ぅ',xe:'ぇ',xo:'ぉ',la:'ぁ',li:'ぃ',lu:'ぅ',le:'ぇ',lo:'ぉ',xya:'ゃ',xyu:'ゅ',xyo:'ょ',lya:'ゃ',lyu:'ゅ',lyo:'ょ',xtsu:'っ',ltsu:'っ',xtu:'っ',ltu:'っ'});
+const yo={k:'き',g:'ぎ',n:'に',h:'ひ',m:'み',r:'り',b:'び',p:'ぴ'};
+for(const c in yo){T[c+'ya']=yo[c]+'ゃ';T[c+'yu']=yo[c]+'ゅ';T[c+'yo']=yo[c]+'ょ'}
+Object.assign(T,{sha:'しゃ',shu:'しゅ',sho:'しょ',sya:'しゃ',syu:'しゅ',syo:'しょ',cha:'ちゃ',chu:'ちゅ',cho:'ちょ',tya:'ちゃ',tyu:'ちゅ',tyo:'ちょ',ja:'じゃ',ju:'じゅ',jo:'じょ',jya:'じゃ',jyu:'じゅ',jyo:'じょ',zya:'じゃ',zyu:'じゅ',zyo:'じょ'});
+const PRE=new Set();for(const k in T)for(let i=1;i<k.length;i++)PRE.add(k.slice(0,i));
+function conv(s,fin){
+  let o='',i=0;
+  while(i<s.length){
+    const c=s[i],lc=c.toLowerCase();
+    if(!/[a-z']/i.test(c)){o+=c==='-'?'ー':c;i++;continue}
+    const kk=x=>c!==lc?kata(x):x, l=s.slice(i).toLowerCase(), nx=l[1];
+    if(lc==='n'){
+      if(nx===undefined){if(fin){o+=kk('ん');i++;continue}break}
+      if(nx==="'"){o+=kk('ん');i+=2;continue}
+      if(nx==='n'){const n2=l[2];if(n2===undefined&&!fin)break;if(n2!==undefined&&/[aiueoy]/.test(n2)){o+=kk('ん');i++}else{o+=kk('ん');i+=2}continue}
+      if(!/[aiueoy]/.test(nx)){o+=kk('ん');i++;continue}
+    }
+    if(/[bcdfghjkmpqrstvwxyz]/.test(lc)&&nx===lc){o+=kk('っ');i++;continue}
+    if(lc==='t'&&nx==='c'){o+=kk('っ');i++;continue}
+    let hit=false;
+    for(let n=4;n>=1;n--){const k=l.slice(0,n);if(k.length===n&&T[k]){o+=kk(T[k]);i+=n;hit=true;break}}
+    if(hit)continue;
+    if(!fin&&PRE.has(l))break;
+    o+=c;i++;
+  }
+  return o+s.slice(i);
+}
+const norm=s=>hira(String(s).normalize('NFKC')).replace(/[\s。、.,!！?？「」~〜・()（）]/g,'');
+
+// ---------- data prep ----------
+const vocab={};
+for(const n in V)vocab[n]=V[n].split('\n').map(line=>{const [kana,kanji,en,type]=line.split('|');return{kana,kanji:kanji||'',en,type:type||'',l:+n}});
+const kanji={};
+for(const n in K)kanji[n]=K[n].split(';').map(x=>{const [k,r,m]=x.split('|');return{k,r:r.split(','),m,l:+n}});
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(a,n)=>shuffle(a).slice(0,n);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const jp=w=>w.kanji?`${w.kanji}（${w.kana}）`:w.kana;
+
+// ---------- conjugation ----------
+const U={'う':['い','わ'],'く':['き','か'],'ぐ':['ぎ','が'],'す':['し','さ'],'つ':['ち','た'],'ぬ':['に','な'],'ぶ':['び','ば'],'む':['み','ま'],'る':['り','ら']};
+function stem(v,t){if(t==='irr'){if(v.endsWith('する'))return v.slice(0,-2)+'し';if(v.endsWith('来る'))return v.slice(0,-2)+'来';return v.slice(0,-2)+'き'}
+  if(t==='ru')return v.slice(0,-1);return v.slice(0,-1)+U[v.slice(-1)][0]}
+function nai(v,t){if(t==='irr'){if(v.endsWith('する'))return v.slice(0,-2)+'しない';if(v.endsWith('来る'))return v.slice(0,-2)+'来ない';return v.slice(0,-2)+'こない'}
+  if(t==='ru')return v.slice(0,-1)+'ない';if(v==='ある')return 'ない';return v.slice(0,-1)+U[v.slice(-1)][1]+'ない'}
+function te(v,t){if(t==='irr'){if(v.endsWith('する'))return v.slice(0,-2)+'して';if(v.endsWith('来る'))return v.slice(0,-2)+'来て';return v.slice(0,-2)+'きて'}
+  if(t==='ru')return v.slice(0,-1)+'て';
+  if(/(いく|行く)$/.test(v))return v.slice(0,-1)+'って';
+  const e=v.slice(-1),b=v.slice(0,-1);
+  return b+({'う':'って','つ':'って','る':'って','む':'んで','ぶ':'んで','ぬ':'んで','く':'いて','ぐ':'いで','す':'して'})[e]}
+const ta=(v,t)=>{const x=te(v,t);return x.slice(0,-1)+(x.endsWith('で')?'だ':'た')};
+const VF={masu:['polite present',3,(v,t)=>[stem(v,t)+'ます']],masen:['polite negative',3,(v,t)=>[stem(v,t)+'ません']],
+ mashita:['polite past',4,(v,t)=>[stem(v,t)+'ました']],masendeshita:['polite past negative',4,(v,t)=>[stem(v,t)+'ませんでした']],
+ te:['te-form',6,(v,t)=>[te(v,t)]],nai:['short negative (ない)',8,(v,t)=>[nai(v,t)]],ta:['short past (た)',9,(v,t)=>[ta(v,t)]],
+ nakatta:['short past negative',9,(v,t)=>[nai(v,t).slice(0,-1)+'かった']],tai:['want to (たい)',11,(v,t)=>[stem(v,t)+'たいです',stem(v,t)+'たい']]};
+function ib(a,t){return t==='ii'?a.slice(0,-2)+'よ':a.slice(0,-1)}
+const AF={pres:['polite present',5,(a,t)=>t==='na'?[a+'です']:[a+'です']],
+ neg:['polite negative',5,(a,t)=>t==='na'?[a+'じゃないです',a+'ではありません',a+'じゃありません',a+'ではないです']:[ib(a,t)+'くないです',ib(a,t)+'くありません']],
+ past:['polite past',5,(a,t)=>t==='na'?[a+'でした']:[ib(a,t)+'かったです']],
+ pneg:['polite past negative',5,(a,t)=>t==='na'?[a+'じゃなかったです',a+'じゃありませんでした',a+'ではありませんでした',a+'ではなかったです']:[ib(a,t)+'くなかったです',ib(a,t)+'くありませんでした']],
+ te:['te-form (and…)',7,(a,t)=>t==='na'?[a+'で']:[ib(a,t)+'くて']],
+ sneg:['short negative',8,(a,t)=>t==='na'?[a+'じゃない',a+'ではない']:[ib(a,t)+'くない']],
+ spast:['short past',9,(a,t)=>t==='na'?[a+'だった']:[ib(a,t)+'かった']]};
+
+// ---------- kana & numbers ----------
+const H1='あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん';
+const R1='a i u e o ka ki ku ke ko sa shi su se so ta chi tsu te to na ni nu ne no ha hi fu he ho ma mi mu me mo ya yu yo ra ri ru re ro wa wo n'.split(' ');
+const H2='がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ';
+const R2='ga gi gu ge go za ji zu ze zo da ji zu de do ba bi bu be bo pa pi pu pe po'.split(' ');
+const ALT={shi:['si'],chi:['ti'],tsu:['tu'],fu:['hu'],ji:['zi','di'],zu:['du'],wo:['o'],n:['nn']};
+const kanaSet=(s,r,k)=>[...s].map((c,i)=>({c:k?kata(c):c,r:[r[i],...(ALT[r[i]]||[])]}));
+const D=['','いち','に','さん','よん','ご','ろく','なな','はち','きゅう'];
+function numK(n){if(n===0)return 'ゼロ';let s='';const m=Math.floor(n/10000);if(m)s+=numK(m)+'まん';n%=10000;
+ const th=Math.floor(n/1000),h=Math.floor(n%1000/100),t=Math.floor(n%100/10),o=n%10;
+ if(th)s+=th===1?'せん':th===3?'さんぜん':th===8?'はっせん':D[th]+'せん';
+ if(h)s+=h===1?'ひゃく':h===3?'さんびゃく':h===6?'ろっぴゃく':h===8?'はっぴゃく':D[h]+'ひゃく';
+ if(t)s+=(t===1?'':D[t])+'じゅう';if(o)s+=D[o];return s}
+const HR=['','いちじ','にじ','さんじ','よじ','ごじ','ろくじ','しちじ','はちじ','くじ','じゅうじ','じゅういちじ','じゅうにじ'];
+
+// ---------- state ----------
+let S={lesson:1,tab:'learn',romaji:true,best:{},miss:{},step:{},done:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem('genki1-desk')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('genki1-desk',JSON.stringify(S))}catch(e){}};
+let sample=null;
+const view=document.getElementById('view');
+
+// ---------- item builders ----------
+const upto=n=>Object.keys(vocab).filter(k=>+k<=n&&+k>0).flatMap(k=>vocab[k]);
+function vItems(n,mode,count){
+  const pool=vocab[n]||[];
+  return pick(pool,count).map(w=>{
+    const id='v:'+w.kana+':'+w.en;
+    if(mode==='en2jp')return{id,kind:'jp',prompt:w.en,hint:'Type it in Japanese',ans:[...w.kana.split('/'),...w.kanji.split('/')].filter(Boolean),show:jp(w),ctx:n};
+    if(mode==='jp2en')return{id:id+':e',kind:'en',prompt:w.kanji||w.kana,hint:w.kanji?w.kana:'What does it mean?',ans:[w.en],show:w.en,ctx:n};
+    const others=pick(pool.filter(x=>x.en!==w.en),3).map(x=>x.en);
+    return{id:id+':m',kind:'mc',prompt:w.kanji||w.kana,hint:w.kanji?w.kana:'Choose the meaning',choices:shuffle([w.en,...others]),ans:[w.en],show:w.en,ctx:n};
+  });
+}
+function cItems(n,kind,count){
+  const out=[];
+  const forms=Object.entries(kind==='v'?VF:AF).filter(([k,f])=>f[1]<=n);
+  const pool=upto(n).filter(w=>kind==='v'?['u','ru','irr'].includes(w.type):['i','na','ii'].includes(w.type));
+  for(let i=0;i<count*3&&out.length<count;i++){
+    const w=pool[Math.random()*pool.length|0],[fk,f]=forms[Math.random()*forms.length|0];
+    const id='c:'+w.kana+':'+fk;if(out.some(o=>o.id===id))continue;
+    const ans=[...f[2](w.kana,w.type),...(w.kanji?f[2](w.kanji,w.type):[])];
+    out.push({id,kind:'jp',prompt:w.kanji||w.kana,sub:f[0],hint:(w.kanji?w.kana+' · ':'')+w.en+' · '+({u:'う-verb',ru:'る-verb',irr:'irregular',i:'い-adj',ii:'い-adj (irregular いい)',na:'な-adj'})[w.type],ans,show:ans[0],ctx:n});
+  }
+  return out;
+}
+function kItems(n,mode){
+  const pool=kanji[n]||[];
+  return shuffle(pool).map(k=>mode==='read'
+    ?{id:'k:'+k.k,kind:'jp',prompt:k.k,hint:'Type any reading in kana · '+k.m,ans:k.r,show:k.r.join('、'),ctx:n}
+    :{id:'km:'+k.k,kind:'mc',prompt:k.m,hint:'Which kanji?',choices:shuffle([k.k,...pick(pool.filter(x=>x.k!==k.k),3).map(x=>x.k)]),ans:[k.k],show:k.k,big:true,ctx:n});
+}
+function gItems(n,mode){
+  const l=L[n];
+  if(mode==='fill')return shuffle(l.fill).map(([q,a,h])=>({id:'f:'+q,kind:'jp',prompt:q,hint:h,ans:a.split('/'),show:a.split('/')[0],fill:true,ctx:n}));
+  return shuffle(l.tr).map(([q,a])=>({id:'t:'+q,kind:'tr',prompt:q,hint:'Translate into Japanese',ans:a.split('/'),show:a.split('/')[0],ctx:n}));
+}
+function kanaItems(set){
+  const sets={h:kanaSet(H1,R1),hd:kanaSet(H2,R2),k:kanaSet(H1,R1,1),kd:kanaSet(H2,R2,1)};
+  const pool=set==='mix'?[...sets.h,...sets.hd,...sets.k,...sets.kd]:sets[set];
+  return pick(pool,20).map(x=>({id:'kana:'+x.c,kind:'romaji',prompt:x.c,hint:'Type the romaji',ans:x.r,show:x.r[0],ctx:0}));
+}
+function numItems(dir){
+  return Array.from({length:12},()=>{const r=Math.random();const n=r<.3?Math.floor(Math.random()*100):r<.7?Math.floor(Math.random()*10000):Math.floor(Math.random()*100000);
+    return dir==='read'?{id:'n:'+n,kind:'num',prompt:numK(n),hint:'Write it in Arabic numerals',ans:[String(n)],show:String(n),ctx:0}
+      :{id:'nk:'+n,kind:'jp',prompt:n.toLocaleString('en-US'),hint:'Write it in hiragana',ans:[numK(n)],show:numK(n),ctx:0}});
+}
+function timeItems(){
+  return pick([...Array(12).keys()].map(i=>i+1),8).map(h=>{const half=Math.random()<.5;return{id:'tm:'+h+half,kind:'jp',prompt:`${h}:${half?'30':'00'}`,hint:'いま なんじですか。',ans:[HR[h]+(half?'はん':''),HR[h]+(half?'はんです':'です')],show:HR[h]+(half?'はん':''),ctx:1}});
+}
+
+// ---------- grading ----------
+const cleanEn=s=>s.toLowerCase().replace(/\(.*?\)/g,'').replace(/\.\.\.|…|~/g,'').replace(/^\s*(to|a|an|the)\s+/,'').replace(/[.!?'"]/g,'').replace(/\s+/g,' ').trim();
+function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+ for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+function localCheck(it,v){
+  if(it.kind==='mc')return v===it.ans[0];
+  if(it.kind==='romaji')return it.ans.includes(v.trim().toLowerCase());
+  if(it.kind==='num')return v.replace(/[,\s]/g,'')===it.ans[0];
+  if(it.kind==='en'){const u=cleanEn(v);if(!u)return false;
+    const opts=it.ans[0].split(/[,;/]/).map(cleanEn).filter(Boolean).concat(cleanEn(it.ans[0]));
+    return opts.some(o=>o===u||(o.length>=5&&lev(o,u)<=1)||(u.length>=4&&o.split(' ').length>1&&o.startsWith(u+' ')))}
+  const n=norm(v),strip=x=>x.replace(/^わたしは/,'');
+  return it.ans.some(a=>norm(a)===n||strip(norm(a))===strip(n));
+}
+async function askClaude(it,v){
+  const l=L[it.ctx]||{};
+  const task=it.kind==='tr'?`Translate into Japanese: "${it.prompt}"`:it.fill?`Fill in the blank (＿): ${it.prompt}${it.hint?` (hint: ${it.hint})`:''}`:`${it.prompt}${it.sub?' → '+it.sub:''}${it.hint?' ('+it.hint+')':''}`;
+  const prompt=`You are grading a beginner's Japanese exercise from the Genki I course, lesson ${it.ctx} ("${l.t||''}"). Grammar covered: ${(l.g||[]).map(g=>g.t).join('; ')}.
+Task: ${task}
+Model answer(s): ${it.ans.join(' / ')}
+Student's answer: ${v}
+Accept any natural, grammatical answer a Genki I student could give that means the same thing. Kana vs kanji, spacing, and dropping an obvious topic like わたしは are fine. Mark "almost" for a small slip (one wrong particle, a typo, a small conjugation slip) and "incorrect" for wrong meaning or broken grammar.
+Reply with only JSON: {"verdict":"correct"|"almost"|"incorrect","feedback":"one or two short sentences in English explaining the main issue or confirming","corrected":"the student's answer minimally corrected, in Japanese"}`;
+  const r=await sample(prompt,{modelTier:'quick'});
+  const m=r.text.match(/\{[\s\S]*\}/);if(!m)throw new Error('no json');
+  const j=JSON.parse(m[0]);if(!['correct','almost','incorrect'].includes(j.verdict))throw new Error('bad');return j;
+}
+
+// ---------- quiz ----------
+let Q=null;
+function start(title,key,items){if(!items.length){return}Q={title,key,items,i:0,res:[]};renderQuiz()}
+function record(it,score){
+  if(score===1){if(S.miss[it.id]){S.miss[it.id].need--;if(S.miss[it.id].need<=0)delete S.miss[it.id]}}
+  else S.miss[it.id]={it,need:2};
+  save();
+}
+function renderQuiz(){
+  const it=Q.items[Q.i],n=Q.items.length,sc=Q.res.reduce((a,r)=>a+r.s,0);
+  const isJp=['jp','tr'].includes(it.kind);
+  let prompt=esc(it.prompt).replace('＿','<span class="blank">?</span>');
+  view.innerHTML=`<div class="card" id="qc">
+   <div class="qtop"><span>${esc(Q.title)}</span><span>${Q.i+1} / ${n} · score ${fmt(sc)}</span></div>
+   <div class="bar"><i style="width:${Q.i/n*100}%"></i></div>
+   <p class="prompt ${it.prompt.length>14&&!it.big?'sm':''}" lang="${it.kind==='tr'||it.big?'en':'ja'}">${prompt}</p>
+   ${it.sub?`<p class="hint" style="margin:0;font-size:20px;color:var(--red);font-weight:700">→ ${esc(it.sub)}</p>`:''}
+   <p class="hint">${esc(it.hint||'')}</p>
+   ${it.kind==='mc'?`<div class="choices">${it.choices.map((c,i)=>`<button class="choice ${it.big?'k':''}" data-c="${i}">${esc(c)}</button>`).join('')}</div>`
+    :`<form class="row" id="f"><input class="ans" id="a" autocomplete="off" autocapitalize="off" spellcheck="false" ${isJp?'lang="ja"':''} placeholder="${isJp?(S.romaji?'type romaji or kana':'type in Japanese'):'type your answer'}" aria-label="Your answer"><button class="btn" id="chk">Check</button></form>`}
+   <div class="fb" id="fb" aria-live="polite"></div>
+   <div class="acts" id="acts"></div>
+   <div class="tools">${isJp?`<label><input type="checkbox" id="rom" ${S.romaji?'checked':''}> Romaji → kana</label>`:''}<button class="btn alt" id="quit" style="min-height:44px">End round</button></div>
+  </div>`;
+  const a=document.getElementById('a');
+  if(a){a.focus();
+    if(isJp)a.addEventListener('input',()=>{if(S.romaji){const p=a.value;const c=conv(p,false);if(c!==p)a.value=c}});
+    document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();if(Q.busy)return;if(Q.done)return next();check(isJp&&S.romaji?conv(a.value,true):a.value)});
+  }
+  document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{if(!Q.done)check(it.choices[+b.dataset.c],b)});
+  const rom=document.getElementById('rom');if(rom)rom.onchange=()=>{S.romaji=rom.checked;save();a.focus()};
+  document.getElementById('quit').onclick=()=>{Q.items=Q.items.slice(0,Q.res.length);if(Q.res.length)summary();else go()};
+  Q.done=false;
+}
+const fmt=x=>Number.isInteger(x)?x:x.toFixed(1);
+async function check(v,btn){
+  const it=Q.items[Q.i];if(!String(v).trim())return;
+  const a=document.getElementById('a');if(a){a.value=v;a.readOnly=true}
+  Q.done=true;
+  let ok=localCheck(it,v);
+  if(btn){document.querySelectorAll('.choice').forEach(b=>{b.disabled=true;if(it.choices[+b.dataset.c]===it.ans[0])b.style.borderColor='var(--ok)'});if(!ok)btn.style.borderColor='var(--bad)'}
+  if(ok)return finish(it,v,1,{});
+  if(it.kind==='tr'&&sample){
+    fb('mid','Claude is checking your translation…','');Q.busy=true;
+    try{const j=await askClaude(it,v);return finish(it,v,j.verdict==='correct'?1:j.verdict==='almost'?.5:0,j)}
+    catch(e){fb('mid','Couldn’t reach Claude just now.','')}finally{Q.busy=false}
+  }
+  finish(it,v,0,{});
+}
+function fb(cls,title,body){const f=document.getElementById('fb');f.className='fb show '+cls;f.innerHTML=`<strong>${title}</strong>${body}`}
+function finish(it,v,s,j){
+  const r={it,v,s,j};Q.res[Q.i]=r;record(it,s);
+  const body=(j.feedback?`<p>${esc(j.feedback)}</p>`:'')+(j.corrected&&s<1?`<p lang="ja">Corrected: <b>${esc(j.corrected)}</b></p>`:'')+(s<1||it.kind==='tr'?`<p lang="ja">${it.kind==='tr'?'Model answer':'Answer'}: <b>${esc(it.show)}</b>${it.ans.length>1&&it.kind!=='mc'?` <span class="small">(also: ${esc(it.ans.slice(1).join('、'))})</span>`:''}</p>`:'');
+  fb(s===1?'ok':s>0?'mid':'bad',s===1?'Correct!':s>0?'Almost — half a point':'Not quite',body);
+  const acts=document.getElementById('acts');
+  acts.innerHTML=`<button class="btn" id="nx">${Q.i+1<Q.items.length?'Next':'See results'}</button>`+
+   (s<1?`<button class="btn alt" id="right">I was right</button>`:'')+
+   (s<1&&sample&&it.kind!=='tr'&&it.kind!=='romaji'&&it.kind!=='num'?`<button class="btn ind" id="ask">Ask Claude to re-check</button>`:'')+
+   (s<1&&!sample&&it.kind==='tr'?`<span class="small" style="align-self:center">Compare with the model answer; tap “I was right” if yours means the same.</span>`:'');
+  document.getElementById('nx').onclick=next;
+  const rt=document.getElementById('right');if(rt)rt.onclick=()=>{Q.res[Q.i].s=1;delete S.miss[it.id];save();next()};
+  const ask=document.getElementById('ask');if(ask)ask.onclick=async()=>{ask.disabled=true;ask.textContent='Checking…';
+    try{const j2=await askClaude(it,v);const s2=j2.verdict==='correct'?1:j2.verdict==='almost'?.5:0;
+      if(s2>s){Q.res[Q.i].s=s2;if(s2===1)delete S.miss[it.id];save()}
+      fb(s2===1?'ok':s2>0?'mid':'bad',s2===1?'Claude says: correct':s2>0?'Claude says: almost':'Claude agrees: not quite',`<p>${esc(j2.feedback||'')}</p>${j2.corrected?`<p lang="ja">Corrected: <b>${esc(j2.corrected)}</b></p>`:''}<p lang="ja">Answer: <b>${esc(it.show)}</b></p>`);ask.remove()}
+    catch(e){ask.textContent='Couldn’t reach Claude'}};
+  const qt=document.querySelector('.qtop span:last-child');if(qt)qt.textContent=`${Q.i+1} / ${Q.items.length} · score ${fmt(Q.res.reduce((a,r)=>a+r.s,0))}`;
+  if(!document.getElementById('a'))document.getElementById('nx').focus();
+}
+function next(){Q.i++;if(Q.i>=Q.items.length)summary();else renderQuiz()}
+function summary(){
+  const n=Q.res.length,sc=Q.res.reduce((a,r)=>a+r.s,0),pct=Math.round(sc/n*100);
+  if(Q.key){S.best[Q.key]=Math.max(S.best[Q.key]||0,pct);save()}
+  const missed=Q.res.filter(r=>r.s<1).map(r=>r.it);
+  const grade=pct>=90?'Excellent — すごい！':pct>=75?'Good work — いいですね':pct>=50?'Getting there — がんばって':'Worth another go — もういちど';
+  view.innerHTML=`<div class="card"><p class="qtop"><span>${esc(Q.title)}</span></p>
+   <p class="big">${pct}%</p><h2>${grade}</h2><p class="meta">${fmt(sc)} of ${n} points${Q.key&&S.best[Q.key]>pct?` · your best is ${S.best[Q.key]}%`:''}</p>
+   <div class="acts" style="margin-bottom:22px">${missed.length?`<button class="btn" id="rm">Retry the ${missed.length} missed</button>`:''}<button class="btn alt" id="again">New round</button><button class="btn alt" id="back">Back to lesson</button></div>
+   <div class="scroll"><table><thead><tr><th></th><th>Question</th><th>You wrote</th><th>Answer</th></tr></thead><tbody>
+   ${Q.res.map(r=>`<tr><td class="${r.s===1?'v':r.s>0?'m':'x'}">${r.s===1?'✓':r.s>0?'½':'✗'}</td><td lang="ja">${esc(r.it.prompt)}${r.it.sub?' → '+esc(r.it.sub):''}</td><td lang="ja">${esc(r.v)}</td><td lang="ja">${esc(r.j&&r.j.corrected&&r.s<1?r.j.corrected:r.it.show)}</td></tr>`).join('')}
+   </tbody></table></div></div>`;
+  const rm=document.getElementById('rm');if(rm)rm.onclick=()=>start(Q.title+' · retry',null,shuffle(missed));
+  document.getElementById('again').onclick=()=>{const g=Q.regen;g?g():go()};
+  document.getElementById('back').onclick=go;
+}
+
+// ---------- views ----------
+const TABS=[['learn','Lesson'],['listen','Dialogue'],['study','Practice'],['words','Word list'],['check','Check a workbook answer'],['mistakes','Mistakes'],['settings','⚙ Settings']];
+function chrome(){
+  document.getElementById('rail').innerHTML=L.map((l,i)=>`<button class="chip" aria-pressed="${i===S.lesson}" data-l="${i}" title="${esc(l.t)}">${i===0?'かな':i}<small>${i===0?'start':'第'+i+'課'}${S.done&&S.done[i]?' ✓':''}</small></button>`).join('');
+  document.getElementById('tabs').innerHTML=TABS.map(([k,t])=>`<button class="tab" role="tab" aria-selected="${k===S.tab}" data-t="${k}">${t}${k==='mistakes'?` (${Object.keys(S.miss).length})`:''}</button>`).join('');
+  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{S.lesson=+b.dataset.l;save();go()});
+  document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;save();go()});
+}
+function go(){Q=null;stopAll();const V2={learn,listen,study,words,check:checker,mistakes,settings};if(!V2[S.tab])S.tab='study';if(!L[S.lesson])S.lesson=1;chrome();V2[S.tab]();window.scrollTo({top:0})}
+function btn(key,title,desc,fn){return{key,title,desc,fn}}
+function study(){
+  const n=S.lesson,l=L[n],b=[];
+  if(n===0){
+    b.push(btn('0-h','Hiragana','20 random basic hiragana',()=>kanaItems('h')),btn('0-hd','Hiragana ゛゜','が, ざ, ぱ rows…',()=>kanaItems('hd')),
+      btn('0-k','Katakana','20 random basic katakana',()=>kanaItems('k')),btn('0-kd','Katakana ゛゜','ガ, ザ, パ rows…',()=>kanaItems('kd')),
+      btn('0-mix','Kana mix','Everything at once',()=>kanaItems('mix')),btn('0-g','Greetings','English → Japanese',()=>vItems(0,'en2jp',16)),
+      btn('0-nr','Numbers: read','Kana → Arabic numerals',()=>numItems('read')),btn('0-nw','Numbers: write','Arabic numerals → kana',()=>numItems('write')));
+  }else{
+    b.push(btn(n+'-ve','Vocab: English → 日本語','15 words, type the Japanese',()=>vItems(n,'en2jp',15)),
+      btn(n+'-vj','Vocab: 日本語 → English','15 words, type the meaning',()=>vItems(n,'jp2en',15)),
+      btn(n+'-vm','Vocab: quick choice','15 words, multiple choice',()=>vItems(n,'mc',15)));
+    if(l.fill.length)b.push(btn(n+'-gf','Grammar fill-in','Fill the blank, graded instantly',()=>gItems(n,'fill')));
+    if(l.tr.length)b.push(btn(n+'-gt','Translation','English → Japanese'+(sample?', graded by Claude':', compare with the model'),()=>gItems(n,'tr')));
+    if(n===1)b.push(btn('1-tm','Telling time','いま なんじですか',timeItems));
+    if(n===2)b.push(btn('2-nr','Numbers','Kana → Arabic numerals',()=>numItems('read')));
+    if(n>=3)b.push(btn(n+'-cv','Verb conjugation','Verbs from L3–'+n+', forms up to this lesson',()=>cItems(n,'v',15)));
+    if(n>=5)b.push(btn(n+'-ca','Adjective conjugation','Adjectives from L2–'+n,()=>cItems(n,'a',15)));
+    if(kanji[n])b.push(btn(n+'-kr','Kanji readings','This lesson’s '+kanji[n].length+' kanji',()=>kItems(n,'read')),btn(n+'-km','Kanji meanings','Pick the kanji for the meaning',()=>kItems(n,'mean')));
+  }
+  view.innerHTML=`<h2>${n===0?'Getting started':'Lesson '+n+' · '+esc(l.t)}</h2>
+   <p class="meta">Workbook ${esc(l.pg)}${n>=3?' · Reading & writing section: kanji for this lesson':''}</p>
+   <div class="grid">${b.map((x,i)=>`<button class="go" data-i="${i}"><b>${esc(x.title)}</b><span>${esc(x.desc)}</span>${S.best[x.key]!=null?`<span class="best">Best ${S.best[x.key]}%</span>`:''}</button>`).join('')}</div>
+   <h3>Grammar at a glance</h3><p class="meta" style="margin-bottom:12px">Short reminders to pair with the textbook’s explanations.</p>
+   <div class="notes">${l.g.map(g=>`<div class="note"><h3>${esc(g.t)}</h3><ul>${g.n.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div>`;
+  view.querySelectorAll('.go').forEach(el=>el.onclick=()=>{const x=b[+el.dataset.i];const run=()=>{start((n?'L'+n+' · ':'')+x.title,x.key,x.fn());Q.regen=run};run()});
+}
+function words(){
+  const n=S.lesson,ws=vocab[n]||[],ks=kanji[n]||[];
+  view.innerHTML=`<h2>${n?'Lesson '+n+' words':'Greetings'}</h2><p class="meta">${ws.length} words${ks.length?' · '+ks.length+' kanji':''}. Press ▶ to hear a word. Tap “Hide English” to quiz yourself, then tap a blank to reveal it.</p>
+   ${AUD[n]?`<details class="own"><summary>Have the official Genki vocabulary audio? Load it here</summary>${audioPanel(n,'vocab')}</details>`:''}
+   <div class="row" style="margin-bottom:12px"><input class="search" id="q" placeholder="Search kana, kanji or English" aria-label="Search words"><button class="btn alt" id="hide">Hide English</button></div>
+   <div class="scroll"><table id="wt"><thead><tr><th>Japanese</th><th>Kanji</th><th>English</th></tr></thead><tbody></tbody></table></div>
+   ${ks.length?`<h3 style="margin-top:28px">Kanji</h3><div class="scroll"><table><thead><tr><th>Kanji</th><th>Readings</th><th>Meaning</th></tr></thead><tbody>${ks.map(k=>`<tr><td style="font-size:28px" lang="ja">${k.k}</td><td lang="ja">${k.r.join('、')}</td><td>${esc(k.m)}</td></tr>`).join('')}</tbody></table></div>`:''}`;
+  const tb=view.querySelector('#wt tbody'),q=view.querySelector('#q');
+  const draw=()=>{const s=q.value.trim().toLowerCase(),h=hira(s);tb.innerHTML=ws.filter(w=>!s||w.kana.includes(h)||w.kanji.includes(s)||w.en.toLowerCase().includes(s)).map(w=>`<tr><td lang="ja"><button class="say sm" data-v="${esc(w.kana)}" aria-label="Listen">▶</button>${esc(w.kana)}</td><td lang="ja">${esc(w.kanji)}</td><td class="en">${esc(w.en)}${w.type?`<span class="tag">${({u:'う-verb',ru:'る-verb',irr:'irregular',i:'い-adj',ii:'い-adj',na:'な-adj'})[w.type]}</span>`:''}</td></tr>`).join('')};
+  q.oninput=draw;draw();wireAudio(view);
+  view.querySelector('#hide').onclick=e=>{const on=view.querySelector('#wt').classList.toggle('hide-en');e.target.textContent=on?'Show English':'Hide English'};
+  tb.onclick=e=>{const sb=e.target.closest('.say');if(sb){playUrl(vClip(sb.dataset.v),sb.dataset.v.split('/')[0]);return}const td=e.target.closest('.en');if(td&&view.querySelector('#wt').classList.contains('hide-en'))td.style.color='var(--ink)'};
+}
+const hist=[];
+function checker(){
+  const n=S.lesson;
+  view.innerHTML=`<h2>Check a workbook answer</h2><p class="meta">Copy an exercise from your workbook (Lesson ${n||'kana'}, ${esc(L[n].pg)}) and your answer. Claude grades it against what this lesson teaches.</p>
+   <div class="card" style="max-width:none">
+   ${sample?'':`<p class="fb show mid" style="margin:0 0 12px"><strong>Claude grading isn’t available here.</strong> Add an Anthropic API key in <b>⚙ Settings</b>, or open this page on claude.ai.</p>`}
+   <form id="cf"><label class="lab" for="cq">The exercise or question</label><textarea id="cq" placeholder="e.g. Translate: Mr. Takeda is a teacher." required></textarea>
+   <label class="lab" for="ca">Your answer</label><input class="ans" style="width:100%" id="ca" lang="ja" autocomplete="off" placeholder="${S.romaji?'type romaji or kana':'type in Japanese'}" required>
+   <div class="tools"><label><input type="checkbox" id="rom2" ${S.romaji?'checked':''}> Romaji → kana</label></div>
+   <div class="acts"><button class="btn" id="go2" ${sample?'':'disabled'}>Grade my answer</button></div></form>
+   <div class="fb" id="fb2" aria-live="polite"></div></div><div class="hist" id="hs"></div>`;
+  const ca=view.querySelector('#ca'),rom=view.querySelector('#rom2');
+  ca.oninput=()=>{if(S.romaji){const c=conv(ca.value,false);if(c!==ca.value)ca.value=c}};
+  rom.onchange=()=>{S.romaji=rom.checked;save()};
+  const drawH=()=>{view.querySelector('#hs').innerHTML=hist.map(h=>`<div style="border-color:${h.v==='correct'?'var(--ok)':h.v==='almost'?'var(--mid)':'var(--bad)'}"><span class="small">${esc(h.q)}</span><br><span lang="ja">${esc(h.a)}</span> → <b>${esc(h.v)}</b>${h.c?` · <span lang="ja">${esc(h.c)}</span>`:''}</div>`).join('')};drawH();
+  view.querySelector('#cf').onsubmit=async e=>{e.preventDefault();if(!sample)return;
+    const q=view.querySelector('#cq').value.trim(),a=S.romaji?conv(ca.value,true):ca.value.trim();ca.value=a;if(!q||!a)return;
+    const f=view.querySelector('#fb2'),b=view.querySelector('#go2');b.disabled=true;f.className='fb show mid';f.innerHTML='<strong>Claude is grading…</strong>';
+    const l=L[n];
+    const prompt=`You are a friendly Japanese teacher grading a Genki I workbook answer, lesson ${n} ("${l.t}"). Grammar in this lesson: ${l.g.map(g=>g.t).join('; ')}.
+Exercise: ${q}
+Student's answer: ${a}
+If the exercise depends on a picture or chart you can't see, grade the grammar and naturalness and say what you assumed. Accept kana or kanji. Reply with only JSON: {"verdict":"correct"|"almost"|"incorrect","feedback":"two or three short sentences in English: what is right, what to fix and why","corrected":"a corrected or model answer in Japanese","romaji":"the corrected answer in romaji"}`;
+    try{const r=await sample(prompt,{modelTier:'quick'});const j=JSON.parse(r.text.match(/\{[\s\S]*\}/)[0]);
+      const cls=j.verdict==='correct'?'ok':j.verdict==='almost'?'mid':'bad';f.className='fb show '+cls;
+      f.innerHTML=`<strong>${j.verdict==='correct'?'Correct!':j.verdict==='almost'?'Almost':'Not quite'}</strong><p>${esc(j.feedback||'')}</p>${j.corrected?`<p lang="ja">${j.verdict==='correct'?'Model':'Corrected'}: <b>${esc(j.corrected)}</b>${j.romaji?` <span class="small">${esc(j.romaji)}</span>`:''}</p>`:''}`;
+      hist.unshift({q,a,v:j.verdict,c:j.corrected});drawH();
+    }catch(err){f.className='fb show bad';f.innerHTML=`<strong>${err&&err.code==='rate_limited'?'Too many checks at once — wait a moment.':'Couldn’t get a grade this time.'}</strong>`}
+    b.disabled=false};
+}
+function mistakes(){
+  const all=Object.values(S.miss);
+  view.innerHTML=`<h2>Mistakes pile</h2><p class="meta">Anything you miss lands here. Get it right twice in a row and it leaves. ${all.length} waiting.</p>
+   <div class="acts" style="margin-bottom:20px">${all.length?`<button class="btn" id="rv">Review ${Math.min(all.length,20)} now</button><button class="btn alt" id="clr">Clear the pile</button>`:'<p>Nothing here yet. Go miss something!</p>'}</div>
+   <div class="scroll"><table><tbody>${all.map(m=>`<tr><td>L${m.it.ctx}</td><td lang="ja">${esc(m.it.prompt)}${m.it.sub?' → '+esc(m.it.sub):''}</td><td lang="ja">${esc(m.it.show)}</td><td class="small">${m.need} to go</td></tr>`).join('')}</tbody></table></div>`;
+  const rv=view.querySelector('#rv');if(rv)rv.onclick=()=>{const run=()=>{start('Mistakes review',null,pick(Object.values(S.miss).map(m=>m.it),20));Q.regen=run};run()};
+  const clr=view.querySelector('#clr');if(clr)clr.onclick=()=>{if(clr.dataset.sure){S.miss={};save();go()}else{clr.dataset.sure=1;clr.textContent='Tap again to clear'}};
+}
+
+// ---------- textbook audio (your own files, kept on this device) ----------
+const AUD={1:[2,5],2:[2,5],3:[2,5],4:[3,7],5:[3,7],6:[3,7],7:[2,5],8:[2,5],9:[3,7],10:[2,5],11:[3,7],12:[2,5]};
+const PG={1:36,2:56,3:82,4:102,5:128,6:146,7:166,8:186,9:210,10:230,11:254,12:272};
+const ROM=['','I','II','III'];
+const pad=x=>String(x).padStart(2,'0');
+const AU={};let auRate=1;
+const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('genki-audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('t');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+  const tx=(mode,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('t',mode);const out=fn(t.objectStore('t'));t.oncomplete=()=>res(out&&out.v);t.onerror=()=>rej(t.error)}));
+  return{put:(k,v)=>tx('readwrite',s=>{s.put(v,k)}),clear:()=>tx('readwrite',s=>{s.clear()}),
+    all:()=>tx('readonly',s=>{const o={v:{}};s.openCursor().onsuccess=e=>{const c=e.target.result;if(c){o.v[c.key]=c.value;c.continue()}};return o})}})();
+const trackKey=name=>{const m=name.match(/(?:^|[^a-z])k\s?(\d{1,2})[-_ ]?(\d{2})(?!\d)/i);return m?`K${pad(+m[1])}-${m[2]}`:null};
+async function loadAudio(files){
+  let n=0,saved=true;
+  for(const f of files){if(!/\.(mp3|m4a|wav|ogg|aac)$/i.test(f.name)&&!/^audio\//.test(f.type))continue;
+    const k=trackKey(f.name);if(!k)continue;
+    if(AU[k])URL.revokeObjectURL(AU[k]);AU[k]=URL.createObjectURL(f);n++;
+    try{await idb.put(k,f)}catch(e){saved=false}}
+  return{n,saved};
+}
+(async()=>{try{const all=await idb.all();for(const k in all)AU[k]=URL.createObjectURL(all[k]);if(Object.keys(all).length&&(S.tab==='learn'||S.tab==='words')&&!Q)go()}catch(e){}})();
+function trackRow(k,label){
+  return `<div class="trk"><div class="trk-l"><b>${esc(label)}</b><span class="small">${k}</span></div>${AU[k]?`<audio controls preload="none" src="${AU[k]}" data-k="${k}"></audio>`:`<span class="small miss">not loaded</span>`}</div>`;
+}
+function audioPanel(n,mode){
+  if(!AUD[n])return '';
+  const [parts,vt]=AUD[n],L2=pad(n),rows=[],shown=new Set();
+  if(mode!=='vocab')for(let p=1;p<=parts;p++){const a=`K${L2}-${pad(2*p-1)}`,b=`K${L2}-${pad(2*p)}`;shown.add(a);shown.add(b);rows.push(trackRow(a,`Dialogue ${ROM[p]}`),trackRow(b,`Dialogue ${ROM[p]} · second track`))}
+  const va=`K${L2}-${pad(vt)}`,vb=`K${L2}-${pad(vt+1)}`;shown.add(va);shown.add(vb);
+  rows.push(trackRow(va,'Vocabulary · Japanese → English'),trackRow(vb,'Vocabulary · English → Japanese'));
+  const others=Object.keys(AU).filter(k=>k.startsWith(`K${L2}-`)&&!shown.has(k)).sort();
+  const have=[...shown].filter(k=>AU[k]).length;
+  return `<section class="audio"><div class="au-h"><h3>🎧 Textbook audio · Lesson ${n}</h3><span class="small">${have} of ${shown.size} tracks loaded</span></div>
+   ${mode!=='vocab'?`<p class="small">The dialogue is on textbook pp. ${PG[n]}–${PG[n]+1}. Listen once with the book closed, then again reading along, then shadow it: pause after each line and say it aloud.</p>`:''}
+   <div class="trks">${rows.join('')}${others.length?`<details><summary>Other Lesson ${n} tracks (${others.length})</summary>${others.map(k=>trackRow(k,'Track')).join('')}</details>`:''}</div>
+   <div class="acts au-a"><label class="btn alt">Load audio files<input type="file" class="au-f" multiple accept="audio/*,.mp3,.m4a,.wav" hidden></label><label class="btn alt">Load a folder<input type="file" class="au-f" webkitdirectory multiple hidden></label>
+    <label class="spd">Speed <select class="au-s">${[.6,.75,.9,1].map(r=>`<option value="${r}" ${r===auRate?'selected':''}>${r}×</option>`).join('')}</select></label></div>
+   ${have?'':`<p class="small au-help">The audio isn't part of the PDF. It comes with your book from The Japan Times (their OTO Navi app). Once you have the MP3s, load them here. Tracks are matched by their names (like <b>K${L2}-01</b>), and they stay on this device only. Nothing is uploaded.</p>`}
+   <p class="small au-msg" aria-live="polite"></p></section>`;
+}
+function wireAudio(root){
+  root.querySelectorAll('.au-f').forEach(inp=>inp.onchange=async()=>{const msg=root.querySelector('.au-msg');msg.textContent='Loading…';
+    const {n,saved}=await loadAudio([...inp.files]);
+    msg.textContent=n?`Loaded ${n} track${n>1?'s':''}.${saved?'':' (This browser won’t keep them after you close the page.)'}`:'No Genki tracks found. File names need a track code like K04-01.';
+    if(n)setTimeout(()=>{S.tab==='learn'?learn():go()},700)});
+  root.querySelectorAll('.au-s').forEach(s=>s.onchange=()=>{auRate=+s.value;root.querySelectorAll('audio').forEach(a=>a.playbackRate=auRate)});
+  root.querySelectorAll('audio').forEach(a=>{a.playbackRate=auRate;a.onplay=()=>{a.playbackRate=auRate;root.querySelectorAll('audio').forEach(o=>{if(o!==a)o.pause()})}});
+}
+
+
+// ---------- dialogue + word audio (original dialogues, generated voices in audio/) ----------
+const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
+const PACK={},CLIP={};
+async function clipUrl(k){const h=fnv(k),e=typeof AIDX!=='undefined'&&AIDX[h];if(!e)return null;if(CLIP[h])return CLIP[h];
+  const [n,off,len]=e;try{PACK[n]=PACK[n]||fetch(`audio/L${n}.mp3`).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()});const buf=await PACK[n];
+    return CLIP[h]=URL.createObjectURL(new Blob([buf.slice(off,off+len)],{type:'audio/mpeg'}))}catch(err){delete PACK[n];return null}}
+const vClip=kana=>clipUrl('v|'+kana.split('/')[0].replace(/[〜~]/g,''));
+let player=new Audio(),playTok=0,lisRate=1;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function ttsSay(t){return new Promise(res=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.85*lisRate;const v=speechSynthesis.getVoices().find(v=>/^ja/i.test(v.lang));if(v)u.voice=v;u.onend=u.onerror=()=>res();speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){res()}})}
+async function playUrl(urlP,fallback){const t0=playTok;const url=await urlP;if(t0!==playTok)return;return new Promise(res=>{player.pause();try{speechSynthesis.cancel()}catch(e){}
+  if(!url){if(fallback)ttsSay(fallback).then(res);else res();return}
+  const a=new Audio(url);player=a;a.playbackRate=lisRate;let done=false;
+  const fail=()=>{if(done)return;done=true;if(fallback&&player===a)ttsSay(fallback).then(res);else res()};
+  a.onended=()=>{if(!done){done=true;res()}};a.onerror=fail;a.play().catch(fail)})}
+function stopAll(){playTok++;try{player.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+function speak(t){playUrl(clipUrl('x|'+t),t)}
+const canSpeak=true;
+function listen(){
+  const n=S.lesson,d=DLG[n];
+  if(!d){view.innerHTML=`<div class="card"><h2>Dialogue</h2><p>The kana lesson has no dialogue. Pick a lesson from 1 to 12 above.</p></div>`;return}
+  S.lis=S.lis||{kanji:true,en:true};
+  const who=[...new Set(d.lines.map(l=>l[0]))];
+  view.innerHTML=`<h2>Lesson ${n} dialogue · ${esc(d.t)}</h2>
+   <p class="meta">${esc(d.scene)} This is a practice dialogue written for this site using only Lesson ${n}'s grammar and words. The textbook's own dialogue is on pp. ${PG[n]}–${PG[n]+1}.</p>
+   <p class="small cast">${who.map(w=>`<span><b lang="ja">${esc(CAST[w].n)}</b> ${esc(CAST[w].en)}</span>`).join('')}</p>
+   <div class="acts lis-bar"><button class="btn" id="pa">▶ Play all</button><button class="btn alt" id="sh">Shadow</button><button class="btn alt" id="st" hidden>■ Stop</button>
+    <label class="spd">Speed <select id="lr">${[.6,.75,.9,1].map(r=>`<option value="${r}" ${r===lisRate?'selected':''}>${r}×</option>`).join('')}</select></label>
+    <label class="chk"><input type="checkbox" id="kj" ${S.lis.kanji?'checked':''}> Kanji</label><label class="chk"><input type="checkbox" id="en" ${S.lis.en?'checked':''}> English</label></div>
+   <p class="small" id="lmsg" aria-live="polite">&nbsp;</p>
+   <ol class="dlg ${S.lis.kanji?'':'no-kj'} ${S.lis.en?'':'no-en'}">${d.lines.map(([w,k,j,e],i)=>`<li data-i="${i}"><button class="say" data-i="${i}" aria-label="Play line ${i+1}">▶</button><div><p class="who" lang="ja">${esc(CAST[w].n)}</p><p class="jpx kj" lang="ja">${esc(j)}</p><p class="jpx kn" lang="ja">${esc(k)}</p><p class="enx">${esc(e)}</p></div></li>`).join('')}</ol>
+   <div class="tipbox"><b>How to practise with it</b><p>1. Turn off English and play it all with the book closed. How much did you catch?<br>2. Turn English on and play it again, reading along.<br>3. Press <b>Shadow</b>. After each line it pauses: say the line aloud, copying the speed and rhythm.<br>4. Turn off Kanji and English and follow by ear alone. Slow it to 0.75× if you need to.</p></div>
+   <details class="own"><summary>Have the official Genki audio? Load it here</summary>${audioPanel(n)}</details>`;
+  wireAudio(view);const toL=view.querySelector('#toL');if(toL)toL.onclick=()=>{S.tab='listen';save();go()};
+  const lis=[...view.querySelectorAll('.dlg li')],msg=view.querySelector('#lmsg'),st=view.querySelector('#st'),ol=view.querySelector('.dlg');
+  const mark=i=>{lis.forEach((li,k)=>li.classList.toggle('on',k===i));if(i>=0)lis[i].scrollIntoView({block:'nearest',behavior:'smooth'})};
+  const line=i=>{const [w,,j]=d.lines[i];return playUrl(clipUrl('d|'+w+'|'+j),j)};
+  const run=async shadow=>{stopAll();const tok=playTok;st.hidden=false;
+    for(let i=0;i<d.lines.length;i++){if(tok!==playTok)return;mark(i);msg.innerHTML='&nbsp;';const t0=performance.now();await line(i);if(tok!==playTok)return;
+      if(shadow){lis[i].classList.add('yours');msg.textContent='Your turn: say it aloud.';await wait(Math.max(1500,(performance.now()-t0)*1.15+700));lis[i].classList.remove('yours')}else await wait(400)}
+    if(tok===playTok){mark(-1);st.hidden=true;msg.textContent=shadow?'Done. Try it again with Kanji and English turned off.':' '}};
+  view.querySelector('#pa').onclick=()=>run(false);
+  view.querySelector('#sh').onclick=()=>run(true);
+  st.onclick=()=>{stopAll();mark(-1);lis.forEach(li=>li.classList.remove('yours'));st.hidden=true;msg.innerHTML='&nbsp;'};
+  ol.onclick=e=>{const b=e.target.closest('.say');if(!b)return;stopAll();const i=+b.dataset.i,tok=playTok;mark(i);line(i).then(()=>{if(tok===playTok)mark(-1)})};
+  view.querySelector('#lr').onchange=e=>{lisRate=+e.target.value;player.playbackRate=lisRate};
+  view.querySelector('#kj').onchange=e=>{S.lis.kanji=e.target.checked;save();ol.classList.toggle('no-kj',!e.target.checked)};
+  view.querySelector('#en').onchange=e=>{S.lis.en=e.target.checked;save();ol.classList.toggle('no-en',!e.target.checked)};
+}
+
+// ---------- settings: Claude via API key off claude.ai, progress export ----------
+const KEY='genki1-apikey';let sampleSrc=null,anth=null,anthKey=null;
+async function apiSample(prompt,{modelTier,onText}={}){
+  const key=localStorage.getItem(KEY);if(!key)throw new Error('No API key saved');
+  if(!anth||anthKey!==key){const {default:Anthropic}=await import('https://esm.sh/@anthropic-ai/sdk');anth=new Anthropic({apiKey:key,dangerouslyAllowBrowser:true});anthKey=key}
+  const quick=modelTier==='quick';
+  const stream=anth.beta.messages.stream({model:'claude-opus-5-5',max_tokens:quick?4000:16000,thinking:{type:'adaptive'},output_config:{effort:quick?'low':'medium'},
+    betas:['server-side-fallback-2026-07-01'],fallbacks:'default',messages:[{role:'user',content:prompt}]});
+  if(onText)stream.on('text',(delta,snap)=>onText({text:snap}));
+  const m=await stream.finalMessage();
+  if(m.stop_reason==='refusal')throw new Error('Claude declined to answer this one.');
+  return{text:m.content.filter(b=>b.type==='text').map(b=>b.text).join('')};
+}
+function useKey(){if(sampleSrc==='claude')return;if(localStorage.getItem(KEY)){sample=apiSample;sampleSrc='key'}else{sample=null;sampleSrc=null}}
+function settings(){
+  const k=localStorage.getItem(KEY)||'';
+  view.innerHTML=`<h2>Settings</h2>
+   <div class="card wide"><h3 style="margin-top:0">Claude grading and “Ask your teacher”</h3>
+   ${sampleSrc==='claude'?`<p class="fb show ok">This page is running on claude.ai, so Claude features use your claude.ai account. Nothing to set up.</p>`:`
+    <p>Translation grading, writing feedback, the workbook checker and “Ask your teacher” need Claude. On claude.ai they use your account. On any other site, such as your own GitHub Pages copy, they need an Anthropic API key. Everything else (drills, lessons, audio) works without one.</p>
+    <ol class="todo"><li>Sign in at <b>platform.claude.com</b>. This is a Claude Console account, separate from claude.ai.</li><li>Add a few dollars of credit under Billing, and set a monthly spend limit if you like.</li><li>Create a key under API keys and paste it here.</li></ol>
+    <p class="small">The key is saved only in this browser on this device, and is sent only to Anthropic. Don't save it on a shared computer. Grading uses Claude Opus 5.5 and costs roughly a cent per answer; a teacher question is a few cents.</p>
+    <form id="kf" class="row"><input class="search" type="password" id="kk" placeholder="${k?'Key saved, ending …'+esc(k.slice(-4)):'sk-ant-…'}" autocomplete="off" aria-label="Anthropic API key"><button class="btn">Save key</button></form>
+    ${k?`<div class="acts" style="margin-top:10px"><button class="btn alt" id="kt">Test the key</button><button class="btn alt" id="kr">Remove key</button></div>`:''}
+    <p class="small" id="kmsg" aria-live="polite"></p>`}</div>
+   <div class="card wide" style="margin-top:18px"><h3 style="margin-top:0">Your progress</h3>
+    <p>Scores, finished lessons and your mistakes pile are saved in this browser only. To move them to another device or to your own site, export here and import there.</p>
+    <div class="acts"><button class="btn alt" id="ex">Export progress</button><button class="btn alt" id="imb">Import progress</button></div>
+    <div id="pbox" hidden><p class="small" id="phelp"></p><textarea id="ptxt" rows="5" spellcheck="false" style="width:100%;font-family:monospace;font-size:13px"></textarea><div class="acts" id="pimp" hidden><button class="btn" id="pgo">Import this</button></div></div>
+    <p class="small" id="pmsg" aria-live="polite"></p></div>`;
+  const kf=view.querySelector('#kf'),km=view.querySelector('#kmsg');
+  if(kf)kf.onsubmit=e=>{e.preventDefault();const v=view.querySelector('#kk').value.trim();if(!v)return;localStorage.setItem(KEY,v);useKey();settings();view.querySelector('#kmsg').textContent='Saved. Press “Test the key” to check it works.'};
+  const kr=view.querySelector('#kr');if(kr)kr.onclick=()=>{localStorage.removeItem(KEY);anth=null;useKey();settings()};
+  const kt=view.querySelector('#kt');if(kt)kt.onclick=async()=>{km.textContent='Testing…';kt.disabled=true;
+    try{const r=await apiSample('Reply with exactly: よろしく！',{modelTier:'quick'});km.textContent='It works. Claude replied: '+r.text.trim()}
+    catch(err){km.textContent=err&&err.status===401?'That key wasn’t accepted. Check you copied all of it.':err&&err.status===400&&/credit/i.test(err.message||'')?'The key works, but the account has no credit yet.':'Couldn’t reach Claude: '+(err&&err.message||err)}kt.disabled=false};
+  const pbox=view.querySelector('#pbox'),ptxt=view.querySelector('#ptxt'),pm=view.querySelector('#pmsg');
+  view.querySelector('#ex').onclick=()=>{pbox.hidden=false;view.querySelector('#pimp').hidden=true;ptxt.value=JSON.stringify(S);ptxt.readOnly=true;ptxt.select();
+    view.querySelector('#phelp').textContent='Copy all of this text (it is already selected), then paste it into Import progress on the other device or site.';
+    try{navigator.clipboard.writeText(ptxt.value).then(()=>pm.textContent='Copied to your clipboard.',()=>{})}catch(e){}};
+  view.querySelector('#imb').onclick=()=>{pbox.hidden=false;view.querySelector('#pimp').hidden=false;ptxt.readOnly=false;ptxt.value='';ptxt.focus();pm.textContent='';
+    view.querySelector('#phelp').textContent='Paste the text you exported, then press Import this. It replaces the progress in this browser.'};
+  view.querySelector('#pgo').onclick=()=>{try{const o=JSON.parse(ptxt.value.trim());if(typeof o!=='object'||!o||!('best' in o))throw 0;Object.assign(S,o,{tab:'settings'});save();chrome();pbox.hidden=true;pm.textContent='Progress imported.'}catch(err){pm.textContent='That isn’t a progress export from this site.'}};
+}
+
+// ---------- guided lesson ----------
+const plain=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent.replace(/\s+/g,' ').trim()};
+const rich=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+function learn(){
+  const n=S.lesson,g=G[n],N=g.steps.length;S.step=S.step||{};
+  let i=Math.min(S.step[n]||0,N);
+  if(i===N)return learnDone(n);
+  const st=g.steps[i];
+  const qs=(st.q||[]).map(([p,a,h,t],k)=>({id:`g${n}:${i}:${k}`,kind:t==='tr'?'tr':t==='rom'?'romaji':t==='free'?'free':'jp',prompt:p,ans:a?a.split('/'):[],show:a?a.split('/')[0]:'',hint:h||'',fill:p.includes('＿'),ctx:n}));
+  view.innerHTML=`<div class="lesson">
+   <p class="meta" style="margin-bottom:8px">${n?'Lesson '+n+' · '+esc(L[n].t):'Getting started'} · ${esc(g.book)}</p>
+   <div class="dots" role="tablist" aria-label="Steps">${g.steps.map((s,k)=>`<button class="dot ${k<i?'seen':''}" aria-selected="${k===i}" data-k="${k}" title="${esc(s.t)}">${k+1}</button>`).join('')}<button class="dot ${S.done&&S.done[n]?'seen':''}" data-k="${N}" title="Finish">✓</button></div>
+   <article class="card wide">
+    <p class="small">Step ${i+1} of ${N}</p>
+    <h2>${esc(st.t)}</h2>
+    ${i===0?`<p class="goal"><b>Goal:</b> ${esc(g.goal)}</p>`:''}
+    <div class="body">${st.b}</div>
+    ${st.ex?`<div class="exs">${st.ex.map(([j,e])=>`<div class="ex"><div><p class="jpx" lang="ja">${esc(j)}</p><p class="enx">${esc(e)}</p></div>${canSpeak?`<button class="say" data-t="${esc(j)}" aria-label="Listen">▶</button>`:''}</div>`).join('')}</div>`:''}
+    ${i===0&&DLG[n]?`<div class="audio"><h3>🎧 This lesson's dialogue</h3><p class="small">A short voiced dialogue that uses everything in this lesson. Listen once now to hear where you're heading; by the last step you'll understand all of it.</p><button class="btn" id="toL">Open the dialogue</button></div>`:''}
+    ${st.tip?`<div class="tipbox"><b>Watch out</b><p>${st.tip}</p></div>`:''}
+    ${qs.length?`<h3 class="yt">Your turn</h3><div class="qs">${qs.map((q,k)=>`<form class="q" data-k="${k}">
+      <p class="qp" lang="${q.kind==='tr'||q.kind==='free'||!q.fill&&/[a-z]{4}/i.test(q.prompt)?'en':'ja'}">${esc(q.prompt).replace('＿','<span class="blank">?</span>')}${q.hint?` <span class="small">(${esc(q.hint)})</span>`:''}</p>
+      <div class="row">${q.kind==='free'?`<textarea lang="ja" placeholder="${S.romaji?'Type romaji or kana':'Type in Japanese'}"></textarea>`:`<input class="ans" lang="${q.kind==='romaji'?'en':'ja'}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${q.kind==='romaji'?'romaji':S.romaji?'romaji or kana':'Japanese'}">`}<button class="btn">${q.kind==='free'?'Get feedback':'Check'}</button></div>
+      <div class="fb"></div></form>`).join('')}</div>
+      <p class="small">Romaji turns into kana as you type (CAPITALS → katakana). <label><input type="checkbox" id="rom3" ${S.romaji?'checked':''}> Romaji → kana</label></p>`:''}
+    <details class="askbox" ${sample?'':'hidden'}><summary>Ask your teacher about this step</summary>
+      <form id="askf"><textarea id="askq" placeholder="e.g. Why is it に and not で here? Can you give me more examples?"></textarea><div class="acts"><button class="btn ind">Ask</button></div></form><div id="askout"></div></details>
+   </article>
+   <div class="acts nav">${i>0?`<button class="btn alt" id="prev">← Back</button>`:''}<button class="btn" id="nextS">${i+1<N?'Next →':'Finish lesson ✓'}</button></div>
+  </div>`;
+  wireAudio(view);const toL=view.querySelector('#toL');if(toL)toL.onclick=()=>{S.tab='listen';save();go()};
+  const goStep=k=>{S.step[n]=k;save();learn();window.scrollTo({top:0})};
+  view.querySelectorAll('.dot').forEach(d=>d.onclick=()=>goStep(+d.dataset.k));
+  const pv=view.querySelector('#prev');if(pv)pv.onclick=()=>goStep(i-1);
+  view.querySelector('#nextS').onclick=()=>{if(i+1===N){S.done=S.done||{};S.done[n]=true}goStep(i+1)};
+  view.querySelectorAll('.say').forEach(b=>b.onclick=()=>speak(b.dataset.t,b));
+  const r3=view.querySelector('#rom3');if(r3)r3.onchange=()=>{S.romaji=r3.checked;save()};
+  view.querySelectorAll('form.q').forEach(f=>{
+    const q=qs[+f.dataset.k],inp=f.querySelector('input,textarea'),fbx=f.querySelector('.fb'),b=f.querySelector('button');
+    if(q.kind!=='romaji')inp.addEventListener('input',()=>{if(S.romaji){const c=conv(inp.value,false);if(c!==inp.value)inp.value=c}});
+    const show=(cls,html)=>{fbx.className='fb show '+cls;fbx.innerHTML=html};
+    f.onsubmit=async e=>{e.preventDefault();let v=inp.value;if(q.kind!=='romaji'&&S.romaji)v=conv(v,true);inp.value=v;if(!v.trim())return;
+      if(q.kind==='free'){
+        if(!sample)return show('mid','<strong>Feedback needs Claude.</strong><p>Add an API key in ⚙ Settings (or open this page on claude.ai) to have your writing checked. Meanwhile, compare it with the examples above.</p>');
+        b.disabled=true;show('mid','<strong>Your teacher is reading…</strong>');
+        try{const prompt=`You are a warm, encouraging Japanese teacher. A self-studying beginner using Genki I, lesson ${n} ("${L[n].t}"), wrote this for the task: "${q.prompt}".
+Grammar they know: everything up to lesson ${n}; this lesson covers ${L[n].g.map(x=>x.t).join('; ')}.
+Their writing:
+${v}
+Reply with only JSON: {"verdict":"correct"|"almost"|"incorrect","feedback":"3-5 short sentences in English: praise what works, point out each mistake with the reason, using only grammar they know","corrected":"their text with mistakes fixed, in Japanese, changing as little as possible"}`;
+          const r=await sample(prompt,{modelTier:'default'});const j=JSON.parse(r.text.match(/\{[\s\S]*\}/)[0]);
+          show(j.verdict==='correct'?'ok':j.verdict==='almost'?'mid':'bad',`<strong>${j.verdict==='correct'?'Great work!':j.verdict==='almost'?'Nearly there':'Let’s fix a few things'}</strong><p>${rich(j.feedback||'')}</p>${j.corrected&&j.verdict!=='correct'?`<p lang="ja">Corrected: <b>${esc(j.corrected)}</b></p>`:''}`);
+        }catch(err){show('bad','<strong>Couldn’t get feedback this time.</strong><p>Try again in a moment.</p>')}
+        b.disabled=false;return}
+      let ok=localCheck(q,v),s=ok?1:0,j={};
+      if(!ok&&q.kind==='tr'&&sample){b.disabled=true;show('mid','<strong>Checking…</strong>');try{j=await askClaude(q,v);s=j.verdict==='correct'?1:j.verdict==='almost'?.5:0}catch(err){}b.disabled=false}
+      if(s<1)S.miss[q.id]={it:q,need:2};else delete S.miss[q.id];save();
+      show(s===1?'ok':s>0?'mid':'bad',`<strong>${s===1?'Correct!':s>0?'Almost':'Not quite'}</strong>${j.feedback?`<p>${esc(j.feedback)}</p>`:''}${s<1||q.kind==='tr'?`<p lang="ja">${q.kind==='tr'?'Model answer':'Answer'}: <b>${esc(q.show)}</b>${q.ans.length>1?` <span class="small">(also: ${esc(q.ans.slice(1).join('、'))})</span>`:''}</p>`:''}${s<1&&!sample&&q.kind==='tr'?'<p class="small">If yours means the same thing, it may still be right.</p>':''}`);
+    };
+  });
+  const af=view.querySelector('#askf');
+  if(af)af.onsubmit=async e=>{e.preventDefault();const qq=view.querySelector('#askq').value.trim();if(!qq||!sample)return;
+    const out=view.querySelector('#askout'),bt=af.querySelector('button');bt.disabled=true;
+    const box=document.createElement('div');box.className='ans-t';box.innerHTML=`<p class="small">You asked: ${esc(qq)}</p><p>Thinking…</p>`;out.prepend(box);
+    const ctx=plain(st.b)+(st.ex?' Examples: '+st.ex.map(x=>x[0]+' = '+x[1]).join('; '):'');
+    const prompt=`You are a patient, encouraging Japanese teacher tutoring a beginner who studies alone with the Genki I textbook. They are on lesson ${n}, at the step "${st.t}". The step says: ${ctx}
+Their question: ${qq}
+Answer in clear, friendly English in 80–220 words. Give 2–3 short Japanese examples in kana with English meanings. Stick to grammar from Genki I lessons 1–${Math.max(n,1)}, and if the question needs later grammar, say so briefly. Plain text only; you may use **bold** and lines starting with "- ".`;
+    try{const r=await sample(prompt,{modelTier:'default',onText:({text})=>{box.innerHTML=`<p class="small">You asked: ${esc(qq)}</p><p>${rich(text)}</p>`}});
+      box.innerHTML=`<p class="small">You asked: ${esc(qq)}</p><p>${rich(r.text)}</p>`;view.querySelector('#askq').value=''}
+    catch(err){box.innerHTML=`<p class="small">You asked: ${esc(qq)}</p><p>${err&&err.code==='rate_limited'?'Too many questions at once — wait a moment and try again.':'Couldn’t reach your teacher just now.'}</p>`}
+    bt.disabled=false};
+}
+function learnDone(n){
+  const g=G[n];S.done=S.done||{};S.done[n]=true;save();
+  view.innerHTML=`<div class="card wide" style="text-align:left"><p class="big">${n?'第'+n+'課':'かな'} ✓</p><h2>${n?'Lesson '+n+' complete':'Getting started complete'}</h2>
+   <p class="meta">You covered: ${g.steps.slice(1,-1).map(s=>esc(s.t)).join(' · ')||g.steps.map(s=>esc(s.t)).join(' · ')}</p>
+   <h3>What to do next</h3><ol class="todo">
+    <li>Practise until it sticks: run the drills for this lesson on the <b>Practice</b> tab and aim for 80% or more.</li>
+    <li>Do the matching workbook pages (${esc(L[n].pg)}). Check anything you're unsure of on the <b>Check a workbook answer</b> tab.</li>
+    <li>Come back tomorrow and clear your <b>Mistakes</b> pile.</li></ol>
+   <div class="acts"><button class="btn" id="toP">Go to practice</button>${G[n+1]?`<button class="btn alt" id="toN">Start lesson ${n+1} →</button>`:''}<button class="btn alt" id="again2">Review this lesson</button></div></div>`;
+  view.querySelector('#toP').onclick=()=>{S.tab='study';save();go()};
+  const tn=view.querySelector('#toN');if(tn)tn.onclick=()=>{S.lesson=n+1;save();go()};
+  view.querySelector('#again2').onclick=()=>{S.step[n]=0;save();learn()};
+}
+
+useKey();go();
+(async()=>{try{const c=window.claude;if(c&&c.use){const s=await c.use('sample');if(s){sample=s;sampleSrc='claude';if(!Q)go()}}}catch(e){}})();
+}
+</script>
+</body>
+</html>
