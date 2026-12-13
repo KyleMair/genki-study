@@ -1,6 +1,6 @@
 # Genki I study desk
 
-A personal study site for working through Genki I (3rd ed.): guided lessons, drills with instant grading, a voiced practice dialogue for every lesson, and audio for every vocabulary word.
+A personal study site for working through Genki I (3rd ed.): guided lessons, drills with instant grading, a voiced practice dialogue for every lesson (words light up as they're spoken, with kana, romaji and English), audio for every vocabulary word, a study pet that grows with XP, and a separate profile for each person using the same device.
 
 It is plain HTML and JavaScript with no build step, so any static host works.
 
