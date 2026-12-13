@@ -128,6 +128,19 @@ header .wrap{position:relative}.me{position:absolute;top:0;right:0;display:flex;
 @keyframes hop{40%{transform:translateY(-10px)}}@keyframes rise{to{transform:translateY(-50px);opacity:0}}
 @media(max-width:600px){table{font-size:14px}.jpx{font-size:19px}}
 @media(prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0 6px}
+.kcard{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;color:var(--ink);font:inherit;cursor:pointer}
+.kcard b{font-size:24px;letter-spacing:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.kcard span{font-weight:700}.kcard small{color:var(--mute);font-size:13px}
+.kcard.done{border-color:var(--ok);background:var(--okbg)}.kcard.done small{color:var(--ok);font-weight:700}.kcard.locked{opacity:.55}.kcard:hover{border-color:var(--red)}
+.kmeet{text-align:center}.kbig{font-size:132px;line-height:1.1;margin:10px 0 0;font-weight:500}.krom{font-size:30px;font-weight:800;color:var(--red);margin:0 0 10px}
+.kmn{font-size:18px;max-width:46ch;margin:16px auto 8px;background:var(--pink);border-radius:14px;padding:12px 16px}.kmeet .dots{justify-content:center}.kmeet .dot{font-size:18px}
+.acts.nav{justify-content:space-between;margin-top:16px}
+.kgridsm{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin:14px 0 6px}
+.ktile{display:flex;flex-direction:column;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 4px;color:var(--ink);font:inherit;cursor:pointer}.ktile b{font-size:28px}.ktile span{font-size:13px;color:var(--mute)}
+.kwords{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}
+.kword{display:flex;flex-direction:column;align-items:flex-start;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);font:inherit;cursor:pointer;text-align:left}.kword b{font-size:24px}
+.kword .kans{visibility:hidden;font-size:14px;color:var(--mute)}.kword.open .kans{visibility:visible}.kword.open{border-color:var(--ok)}
+.linkb{background:none;border:0;padding:0;color:var(--ind);text-decoration:underline;font:inherit;cursor:pointer}
 </style>
 </head>
 <body>
@@ -144,6 +157,8 @@ header .wrap{position:relative}.me{position:absolute;top:0;right:0;display:flex;
 <script src="guide2.js"></script>
 <script src="dialogues.js"></script>
 <script src="audio/index.js"></script>
+<script src="kana.js"></script>
+<script src="audio/kana-index.js"></script>
 <script>
 {
 // ---------- kana tools ----------
@@ -354,6 +369,7 @@ function renderQuiz(){
   document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{if(!Q.done)check(it.choices[+b.dataset.c],b)});
   const rom=document.getElementById('rom');if(rom)rom.onchange=()=>{S.romaji=rom.checked;save();a.focus()};
   document.getElementById('quit').onclick=()=>{Q.items=Q.items.slice(0,Q.res.length);if(Q.res.length)summary();else go()};
+  if(it.say){const say=()=>playUrl(clipUrl(it.say),it.ans[0]);const p=document.querySelector('#qc .prompt');p.innerHTML='<button class="btn alt" id="sayq" style="font-size:22px;min-height:56px">🔊 Play again</button>';document.getElementById('sayq').onclick=say;say()}
   Q.done=false;
 }
 const fmt=x=>Number.isInteger(x)?x:x.toFixed(1);
@@ -414,7 +430,7 @@ const TABS=[['learn','Lesson'],['listen','Dialogue'],['study','Practice'],['word
 function chrome(){
   document.getElementById('rail').innerHTML=L.map((l,i)=>`<button class="chip" aria-pressed="${i===S.lesson}" data-l="${i}" title="${esc(l.t)}">${i===0?'かな':i}<small>${i===0?'start':'第'+i+'課'}${S.done&&S.done[i]?' ✓':''}</small></button>`).join('');
   document.getElementById('tabs').innerHTML=TABS.map(([k,t])=>`<button class="tab" role="tab" aria-selected="${k===S.tab}" data-t="${k}">${t}${k==='mistakes'?` (${Object.keys(S.miss).length})`:''}</button>`).join('');
-  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{S.lesson=+b.dataset.l;save();go()});
+  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{S.lesson=+b.dataset.l;K0G=false;save();go()});
   document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;save();go()});
   const me=PRO.list.find(p=>p.id===PRO.cur);const wb=document.getElementById('whoB');wb.textContent='👤 '+(me&&me.name||'Who’s studying?');
   wb.onclick=()=>{stopAll();Q=null;S.tab='who';chrome();profilesView()};
@@ -890,14 +906,103 @@ function switchTo(id,fresh){stopAll();PRO.cur=id;saveP();loadS(id);if(fresh)S.ta
 // ---------- guided lesson ----------
 const plain=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent.replace(/\s+/g,' ').trim()};
 const rich=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+
+// ---------- kana starter course ----------
+let K0G=false;
+const KTOK=w=>w.match(/.[ゃゅょぁぃぅぇぉャュョァィゥェォ]?/g)||[];
+const KSPEC={'っ':'h13','ッ':'k11','ー':'k10'};
+const KWORDS=(()=>{const known=new Set(),used=new Set(),out={};for(const u of KU){u.k.forEach(x=>known.add(x));for(const s in KSPEC)if(KSPEC[s]===u.id)known.add(s);
+  out[u.id]=KW[u.s].split(';').map(x=>x.split('|')).filter(([w])=>!used.has(w)&&KTOK(w).every(t=>known.has(t))).map(([w,en])=>({w,en}));out[u.id].forEach(x=>used.add(x.w))}return out})();
+const kuBest=id=>S.best['ku:'+id]||0,kuDone=id=>kuBest(id)>=80;
+const kuOpen=i=>i===0||kuDone(KU[i-1].id)||(KU[i].id==='k1'&&kuDone('h10'));
+const kRom=k=>/^[をヲ]$/.test(k)?'o':romaji(k);
+const KALT={sha:['sya'],shu:['syu'],sho:['syo'],cha:['tya','cya'],chu:['tyu','cyu'],cho:['tyo','cyo'],ja:['zya','jya'],ju:['zyu','jyu'],jo:['zyo','jyo'],je:['zye','jye'],o:['wo']};
+const kAlts=k=>{const r=kRom(k);return[r,...(ALT[r]||[]),...(KALT[r]||[])]};
+const hiraTwin=k=>k.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+function kuItems(u){
+  const i=KU.indexOf(u),prev=KU.slice(0,i).flatMap(x=>x.k),fresh=pick(u.k,Math.min(u.k.length,10)),rev=pick(prev,u.k.length?4:6),items=[];
+  const sameScript=k=>/[ァ-ヶ]/.test(k);
+  const choicesFor=k=>{const pool=[...u.k,...prev].filter(x=>x!==k&&sameScript(x)===sameScript(k));return shuffle([k,...pick(pool,3)])};
+  for(const k of fresh)items.push({id:'kn:'+k,kind:'romaji',prompt:k,hint:'Type how it sounds in romaji',ans:kAlts(k),show:kRom(k),ctx:0},
+    {id:'kl:'+k,kind:'mc',prompt:'🔊',say:'k|'+k,hint:'Which one did you hear?',choices:choicesFor(k),ans:[k],show:k,big:true,ctx:0});
+  for(const k of rev)items.push({id:'kn:'+k,kind:'romaji',prompt:k,hint:'Review: type how it sounds',ans:kAlts(k),show:kRom(k),ctx:0});
+  const ws=KWORDS[u.id]||[];
+  for(const x of pick(ws,u.k.length?3:6))items.push({id:'kw:'+x.w,kind:'jp',prompt:x.w,hint:'Read it: type it in romaji',ans:[x.w],show:`${x.w} (${romaji(x.w)}) = ${x.en}`,ctx:0});
+  if(!u.k.length)for(const x of pick(ws,4))items.push({id:'kwl:'+x.w,kind:'mc',prompt:'🔊',say:'k|'+x.w,hint:'Which word did you hear?',choices:shuffle([x.w,...pick(KU.slice(0,i+1).filter(v=>v.s===u.s).flatMap(v=>KWORDS[v.id]||[]).filter(y=>y.w!==x.w).map(y=>y.w),3)]),ans:[x.w],show:x.w+' = '+x.en,big:true,ctx:0});
+  return shuffle(items);
+}
+function kanaCourse(){
+  S.ku=null;const done=KU.filter(u=>kuDone(u.id)).length;
+  const card=(u,i)=>{const d=kuDone(u.id),open=kuOpen(i),prev=KU[i-1];
+    return `<button class="kcard ${d?'done':''} ${open?'':'locked'}" data-u="${u.id}"><b lang="ja">${u.k.length?u.k.slice(0,5).join(''):'っ　ー'}${u.k.length>5?'…':''}</b><span>${esc(u.t)}</span><small>${d?'✓ '+kuBest(u.id)+'%':open?'Start →':'🔒 after '+esc(prev.t)}</small></button>`};
+  view.innerHTML=`<div class="kc"><h2>Start here: learn to read kana</h2>
+   <p class="meta" style="max-width:62ch">Japanese is written with two sound alphabets, <b>hiragana</b> and <b>katakana</b> (46 basic characters each), plus kanji. Every Genki lesson is written in hiragana, so learning it first makes everything after much easier.</p>
+   <div class="tipbox" style="margin-top:0"><b>How it works</b><p>Go one small group at a time. Meet each character with its sound and a memory hint, practise until you score 80%, then read real words. A group takes about 10 minutes. One or two groups a day is perfect, and reviewing yesterday's group first makes it stick.</p></div>
+   <div class="xpbar" style="margin:14px 0 4px;max-width:none"><i style="width:${Math.round(done/KU.length*100)}%"></i></div><p class="small">${done} of ${KU.length} groups done</p>
+   <h3>Hiragana <span lang="ja">ひらがな</span></h3><div class="kgrid">${KU.map((u,i)=>u.s==='h'?card(u,i):'').join('')}</div>
+   <h3>Katakana <span lang="ja">カタカナ</span></h3><p class="small">Unlocks once you've done the 46 basic hiragana.</p><div class="kgrid">${KU.map((u,i)=>u.s==='k'?card(u,i):'').join('')}</div>
+   <h3>Then</h3><div class="kgrid"><button class="kcard" id="k0g"><b lang="ja">こんにちは</b><span>Greetings & numbers</span><small>The rest of Getting started →</small></button></div>
+   <p class="small" style="margin-top:16px">Already know some kana? Open any group and press <b>Test me</b>. Pass it and it's ticked off.</p></div>`;
+  view.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{S.ku={id:b.dataset.u,i:0,stage:'meet'};save();learn();window.scrollTo({top:0})});
+  view.querySelector('#k0g').onclick=()=>{K0G=true;S.step=S.step||{};S.step[0]=Math.min(4,G[0].steps.length-1);save();learn()};
+}
+function kanaUnit(){
+  const u=KU.find(x=>x.id===S.ku.id);if(!u){S.ku=null;return kanaCourse()}
+  const idx=KU.indexOf(u),nx=KU[idx+1],best=kuBest(u.id),d=kuDone(u.id);
+  const runQuiz=()=>{S.ku.stage='after';save();const run=()=>{start('Kana · '+u.t,'ku:'+u.id,kuItems(u));Q.regen=run};run()};
+  const top=`<div class="acts" style="margin-bottom:12px"><button class="btn alt" id="kback">← All groups</button>${S.ku.stage!=='after'?`<button class="btn alt" id="ktest">Test me</button>`:''}</div>
+   ${!kuOpen(idx)?`<p class="fb show mid" style="margin:0 0 12px">You haven't finished <b>${esc(KU[idx-1].t)}</b> yet. You can still look around, or press Test me if you already know these.</p>`:''}`;
+  let body='';
+  if(S.ku.stage==='after'){
+    const ws=KWORDS[u.id]||[];
+    if(d)addXP(20,`Kana group done: ${u.t}`,'kud:'+u.id);
+    body=`<div class="card wide"><h2>${d?`Group done! ✓ <span class="small">best ${best}%</span>`:best?`${best}%: nearly there`:`Practise ${esc(u.t)}`}</h2>
+     <p>${d?'Great work. Now try reading some real words using only the kana you know.':best?'You need 80% to finish this group. Look over the cards again, then have another go.':'Ready when you are.'}</p>
+     ${ws.length?`<h3>Words you can read now</h3><p class="small">Read each one out loud first, then tap it to check.</p><div class="kwords">${ws.map(x=>`<button class="kword" data-w="${esc(x.w)}"><b lang="ja">${esc(x.w)}</b><span class="kans">${esc(romaji(x.w))} · ${esc(x.en)}</span></button>`).join('')}</div>`:''}
+     <div class="acts" style="margin-top:18px">${d&&nx?`<button class="btn" id="knext">Next: ${esc(nx.t)} (${nx.s==='h'?'hiragana':'katakana'}) →</button>`:''}${d&&!nx?`<button class="btn" id="kall">Back to all groups</button>`:''}
+      <button class="btn ${d?'alt':''}" id="kagain">${d?'Practise again':'Try the practice again'}</button><button class="btn alt" id="kcards">Look at the cards again</button></div></div>`;
+  }else if(u.rule){
+    body=`<div class="card wide"><p class="small">${u.s==='h'?'Hiragana':'Katakana'} · ${esc(u.t)}</p><h2>${esc(u.t)}</h2><div class="body">${u.rule}</div>
+     ${u.k.length?`<div class="kgridsm">${u.k.map(k=>`<button class="ktile" data-k="${k}"><b lang="ja">${k}</b><span>${kRom(k)}</span></button>`).join('')}</div><p class="small">Tap any one to hear it.</p>`:''}
+     ${(KWORDS[u.id]||[]).length?`<h3>Hear it in words</h3><div class="kwords">${KWORDS[u.id].map(x=>`<button class="kword open" data-w="${esc(x.w)}"><b lang="ja">${esc(x.w)}</b><span class="kans">${esc(romaji(x.w))} · ${esc(x.en)}</span></button>`).join('')}</div>`:''}
+     <div class="acts" style="margin-top:18px"><button class="btn" id="kgo">Practise these →</button></div></div>`;
+  }else{
+    const i=Math.min(S.ku.i||0,u.k.length-1),k=u.k[i];
+    body=`<div class="card wide kmeet">
+     ${i===0&&u.why?`<div class="tipbox" style="margin-top:0;text-align:left"><b>${u.s==='h'?'Hiragana':'Katakana'} · ${esc(u.t)}</b><p>${esc(u.why)}</p></div>`:''}
+     <div class="dots" aria-label="Characters">${u.k.map((x,j)=>`<button class="dot ${j<i?'seen':''}" aria-selected="${j===i}" data-j="${j}" lang="ja">${x}</button>`).join('')}</div>
+     <div class="kbig" lang="ja">${k}</div><p class="krom">${kRom(k)}</p>
+     <button class="btn alt" id="ksay">▶ Hear it</button>
+     <p class="kmn">💡 ${esc(MN[k]||'')}</p>
+     ${u.s==='k'?`<p class="small">Same sound as hiragana <b lang="ja" style="font-size:20px">${hiraTwin(k)}</b></p>`:''}
+     <p class="small">Now write it on paper three times, saying “${kRom(k)}” out loud each time.</p>
+     <div class="acts nav">${i>0?`<button class="btn alt" id="kprev">← Back</button>`:'<span></span>'}<button class="btn" id="knx">${i+1<u.k.length?'Next →':'Practise these →'}</button></div></div>`;
+  }
+  view.innerHTML=top+body;
+  const q=s=>view.querySelector(s),on=(s,f)=>{const e=q(s);if(e)e.onclick=f};
+  on('#kback',()=>{S.ku=null;save();kanaCourse();window.scrollTo({top:0})});
+  on('#ktest',runQuiz);on('#kgo',runQuiz);on('#kagain',runQuiz);
+  on('#kcards',()=>{S.ku.stage='meet';S.ku.i=0;save();kanaUnit()});
+  on('#kall',()=>{S.ku=null;save();kanaCourse()});
+  on('#knext',()=>{S.ku={id:nx.id,i:0,stage:'meet'};save();kanaUnit();window.scrollTo({top:0})});
+  view.querySelectorAll('.ktile').forEach(b=>b.onclick=()=>playUrl(clipUrl('k|'+b.dataset.k),b.dataset.k));
+  view.querySelectorAll('.kword').forEach(b=>b.onclick=()=>{b.classList.add('open');playUrl(clipUrl('k|'+b.dataset.w),b.dataset.w)});
+  if(!u.rule&&S.ku.stage!=='after'){const i=Math.min(S.ku.i||0,u.k.length-1),k=u.k[i],say=()=>playUrl(clipUrl('k|'+k),k);
+    on('#ksay',say);say();
+    view.querySelectorAll('.dot[data-j]').forEach(b=>b.onclick=()=>{S.ku.i=+b.dataset.j;save();kanaUnit()});
+    on('#kprev',()=>{S.ku.i=i-1;save();kanaUnit()});
+    on('#knx',()=>{if(i+1<u.k.length){S.ku.i=i+1;save();kanaUnit()}else runQuiz()})}
+}
+
 function learn(){
+  if(S.lesson===0&&!K0G)return S.ku?kanaUnit():kanaCourse();
   const n=S.lesson,g=G[n],N=g.steps.length;S.step=S.step||{};
   let i=Math.min(S.step[n]||0,N);
   if(i===N)return learnDone(n);
   const st=g.steps[i];
   const qs=(st.q||[]).map(([p,a,h,t],k)=>({id:`g${n}:${i}:${k}`,kind:t==='tr'?'tr':t==='rom'?'romaji':t==='free'?'free':'jp',prompt:p,ans:a?a.split('/'):[],show:a?a.split('/')[0]:'',hint:h||'',fill:p.includes('＿'),ctx:n}));
   view.innerHTML=`<div class="lesson">
-   <p class="meta" style="margin-bottom:8px">${n?'Lesson '+n+' · '+esc(L[n].t):'Getting started'} · ${esc(g.book)}</p>
+   ${n===0?`<div class="acts" style="margin:0 0 10px"><button class="btn alt" id="kcBack">← Kana course</button></div>`:''}${n&&i===0&&KU.filter(u=>u.s==='h'&&kuDone(u.id)).length<10?`<div class="tipbox" style="margin-top:0"><b>Still learning hiragana?</b><p>This lesson is written in kana. The <button class="linkb" id="kcGo">kana course</button> teaches it a few characters at a time, and makes everything here much easier to read.</p></div>`:''}<p class="meta" style="margin-bottom:8px">${n?'Lesson '+n+' · '+esc(L[n].t):'Getting started'} · ${esc(g.book)}</p>
    <div class="dots" role="tablist" aria-label="Steps">${g.steps.map((s,k)=>`<button class="dot ${k<i?'seen':''}" aria-selected="${k===i}" data-k="${k}" title="${esc(s.t)}">${k+1}</button>`).join('')}<button class="dot ${S.done&&S.done[n]?'seen':''}" data-k="${N}" title="Finish">✓</button></div>
    <article class="card wide">
     <p class="small">Step ${i+1} of ${N}</p>
@@ -920,6 +1025,8 @@ function learn(){
   wireAudio(view);const toL=view.querySelector('#toL');if(toL)toL.onclick=()=>{S.tab='listen';save();go()};
   const goStep=k=>{S.step[n]=k;save();learn();window.scrollTo({top:0})};
   view.querySelectorAll('.dot').forEach(d=>d.onclick=()=>goStep(+d.dataset.k));
+  {const kb=view.querySelector('#kcBack');if(kb)kb.onclick=()=>{K0G=false;S.ku=null;save();learn();window.scrollTo({top:0})};
+   const kg=view.querySelector('#kcGo');if(kg)kg.onclick=()=>{S.lesson=0;K0G=false;S.ku=null;save();go()}}
   const pv=view.querySelector('#prev');if(pv)pv.onclick=()=>goStep(i-1);
   view.querySelector('#nextS').onclick=()=>{if(i+1===N){S.done=S.done||{};S.done[n]=true}addXP(5,'Lesson step done',`st:${n}:${i}`);goStep(i+1)};
   view.querySelectorAll('.say').forEach(b=>b.onclick=()=>speak(b.dataset.t,b));
